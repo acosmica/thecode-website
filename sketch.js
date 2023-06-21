@@ -42,7 +42,7 @@ function draw() {
     push();
     translate(mouseX,mouseY);
     rotate((TWO_PI / 16) * i);
-    line(-width, 0, width, 0);
+    line(-width*2, 0, width*2, 0);
     pop();
   }
   
