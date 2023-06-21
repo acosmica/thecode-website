@@ -14,6 +14,9 @@ function setup() {
   myCanvas.parent("container");
   strokeCap(SQUARE);
   noFill();
+
+  mouseX = width/2;
+  mouseY = height/2;
     
   colors = [[color ('#fc1b3e'), color ('#ff9700')],
   [color ('#ff29f9'), color ('#6d10ff')],
