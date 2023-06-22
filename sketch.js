@@ -31,6 +31,9 @@ function draw() {
   box(width);
 }
 
+function windowResized() {
+  resizeCanvas(windowWidth, windowHeight);
+}
 
 var frag=`
 #ifdef GL_ES
