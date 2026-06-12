@@ -16,30 +16,100 @@
     <meta property='og:image:width' content='480' />
     <meta property='og:image:height' content='360' />
     <meta property="og:type" content='website' />
-    
 
-    <!--====== Title ======-->
     <title>thecode</title>
+
+    <!-- preconnect to third-party origins so DNS/TLS happens in parallel with HTML parse -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <!-- preload the SVG masks used at scroll 0 so they're not discovered after CSS parses -->
+    <link rel="preload" href="res/thecode-text.svg" as="image">
+    <link rel="preload" href="res/thecode-square.svg" as="image">
+
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="css/style.css">
     <link rel="icon" href="res/favicon.png">
+
+    <!-- defer: download in parallel with parse, execute in order after DOM is built -->
+    <script defer src="https://cdn.jsdelivr.net/npm/p5@1.6.0/lib/p5.min.js"></script>
+    <script defer src="sketch.js"></script>
+    <script defer src="js/scroll.js"></script>
 </head>
 
 <body>
-    <div class="container" id="container"><img class="logo" src="res/thecode.svg" /></div>
+    <section class="hero" id="hero">
+        <div class="sticky-wrap">
+            <div class="bg-canvas" id="container"></div>
+
+            <!-- bgVideo isn't needed until ~scroll 42%; preload just metadata, JS triggers .play() when threshold hit -->
+            <video class="bg-video" id="bgVideo" muted loop playsinline preload="metadata">
+                <source src="content/thecode1.mp4" type="video/mp4">
+            </video>
+
+            <div class="text-mask-layer">
+                <!-- textVideo is the primary content video; needs to be ready early -->
+                <video class="masked-video" id="textVideo" autoplay muted loop playsinline preload="auto">
+                    <source src="content/thecode1.mp4" type="video/mp4">
+                </video>
+            </div>
+
+            <div class="text-white-layer"></div>
+        </div>
+    </section>
+
+    <div class="square-layer" id="squareLayer">
+        <!-- squareVideo: small + briefly visible; lazy-loaded by scroll.js once user begins scrolling -->
+        <video class="masked-video" id="squareVideo" muted loop playsinline preload="metadata">
+            <source src="content/thecode1.mp4" type="video/mp4">
+        </video>
+    </div>
+
+    <div class="square-white-layer" id="squareWhiteLayer"></div>
+
+    <nav class="menu" id="menu">
+        <button class="menu-toggle" aria-label="Open menu">
+            <span class="menu-line"></span>
+            <span class="menu-line"></span>
+            <span class="menu-line"></span>
+        </button>
+        <ul class="menu-list">
+            <li><a href="#commercial">commercial</a></li>
+            <li><a href="#arts">arts</a></li>
+            <li><a href="#about">about</a></li>
+            <li><a href="#contact">contact</a></li>
+        </ul>
+    </nav>
+
+    <div class="phrase" id="phrase">
+        <div class="phrase-inner">
+            <div class="phrase-line phrase-static"><span class="phrase-static-roll"><span class="sw1">we</span><span class="sw2">the</span></span><span class="phrase-static-gap"></span><span class="phrase-static-code">c<span class="phrase-o-slot" id="phraseOGap"><span class="phrase-o-letter">o</span></span>de</span></div>
+            <div class="phrase-line phrase-rolling">
+                <span class="phrase-rolling-ghost" aria-hidden="true">memories</span>
+                <span class="word w1">places</span>
+                <span class="word w2">ideas</span>
+                <span class="word w3">memories</span>
+            </div>
+        </div>
+    </div>
+
+    <section class="after-hero">
+        <div class="hero-subtitle">
+            <p>a pioneer creative studio specialized in creating new immersive experiences. We are a full-service immersive agency with a multidisciplinary team that explores and experiments at the intersection of art, design, and technology.</p>
+            <p>In our creative laboratory, we dream and project the magical.</p>
+        </div>
+    </section>
+
+    <!-- Google tag (gtag.js) — async, non-blocking -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-S47YJRKSS8"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-S47YJRKSS8');
+    </script>
 </body>
-
-<script src="js/p5.js"></script>
-<script src="sketch.js"></script>
-
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-S47YJRKSS8"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-S47YJRKSS8');
-</script>
 
 </html>

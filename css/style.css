@@ -1,29 +1,443 @@
-html {
+/* Saans (trial) — matches the "thecode" title letterforms. */
+@font-face {
+    font-family: 'Saans';
+    src: url('../content/002 - Fontes/WOFF2/SaansTRIAL-Heavy.woff2') format('woff2'),
+         url('../content/002 - Fontes/WOFF/SaansTRIAL-Heavy.woff') format('woff');
+    font-weight: 800;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Saans';
+    src: url('../content/002 - Fontes/WOFF2/SaansTRIAL-Regular.woff2') format('woff2'),
+         url('../content/002 - Fontes/WOFF/SaansTRIAL-Regular.woff') format('woff');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    --logo-width-vw: 50;
+
+    --mask-size: 50vw;
+    --white-text-opacity: 1;
+    --white-square-opacity: 1;
+    --text-layer-opacity: 0;
+    --square-layer-opacity: 0;
+    --bg-video-opacity: 0;
+    --menu-opacity: 0;
+
+    --square-w: calc(var(--logo-width-vw) * 1vw * 146.1 / 1120);
+    --square-cx: calc(var(--logo-width-vw) * 1vw * (696 - 560) / 1120);
+    --square-cy: 0vh;
+    --square-rotate: 0deg;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
     width: 100%;
-    height: 100%;
-    background-color: black;
+    background-color: #000;
+    color: #fff;
 }
 
 body {
-    width: 100%;
-    height: 100%;
-    margin: 0px;
+    min-height: 100vh;
+    overflow-x: hidden;
 }
 
-div.container {
-    max-height:100%;
-    margin: auto;
-    width: 100%;
-    height: 100%;
+.hero {
+    position: relative;
+    height: 750vh;
 }
 
-img.logo {
-    width: 50%;
-    position: absolute;
-    margin: auto;
+.sticky-wrap {
+    position: sticky;
     top: 0;
+    height: 100vh;
+    width: 100%;
+    overflow: hidden;
+}
+
+.bg-canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.bg-canvas canvas {
+    display: block;
+}
+
+.bg-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 2;
+    opacity: var(--bg-video-opacity);
+    pointer-events: none;
+    will-change: opacity;
+}
+
+.text-mask-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    opacity: var(--text-layer-opacity);
+
+    -webkit-mask-image: url('../res/thecode-text.svg');
+            mask-image: url('../res/thecode-text.svg');
+    -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+    -webkit-mask-position: center center;
+            mask-position: center center;
+    -webkit-mask-size: var(--mask-size) auto;
+            mask-size: var(--mask-size) auto;
+    will-change: mask-size, opacity;
+}
+
+.text-mask-layer .masked-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* white "thecode" with difference blend against the fluid behind — original "negative" effect */
+.text-white-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    background: #ffffff;
+    mix-blend-mode: difference;
+    opacity: var(--white-text-opacity);
+
+    -webkit-mask-image: url('../res/thecode-text.svg');
+            mask-image: url('../res/thecode-text.svg');
+    -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+    -webkit-mask-position: center center;
+            mask-position: center center;
+    -webkit-mask-size: var(--mask-size) auto;
+            mask-size: var(--mask-size) auto;
+    will-change: mask-size, opacity;
+}
+
+.square-layer {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: var(--square-w);
+    height: var(--square-w);
+    z-index: 10;
+    pointer-events: none;
+    opacity: var(--square-layer-opacity);
+    transform-origin: center center;
+    transform:
+        translate(-50%, -50%)
+        translate(var(--square-cx), var(--square-cy))
+        rotate(var(--square-rotate));
+
+    -webkit-mask-image: url('../res/thecode-square.svg');
+            mask-image: url('../res/thecode-square.svg');
+    -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+    -webkit-mask-position: center center;
+            mask-position: center center;
+    -webkit-mask-size: contain;
+            mask-size: contain;
+    will-change: transform, width, height;
+}
+
+.square-layer .masked-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* white square overlay with difference blend (matches text-white-layer behavior) */
+.square-white-layer {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: var(--square-w);
+    height: var(--square-w);
+    z-index: 11;
+    pointer-events: none;
+    background: #ffffff;
+    mix-blend-mode: difference;
+    opacity: var(--white-square-opacity);
+
+    transform-origin: center center;
+    transform:
+        translate(-50%, -50%)
+        translate(var(--square-cx), var(--square-cy))
+        rotate(var(--square-rotate));
+
+    -webkit-mask-image: url('../res/thecode-square.svg');
+            mask-image: url('../res/thecode-square.svg');
+    -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+    -webkit-mask-position: center center;
+            mask-position: center center;
+    -webkit-mask-size: contain;
+            mask-size: contain;
+    will-change: transform, opacity, width, height;
+}
+
+.after-hero {
+    position: relative;
+    z-index: 0;
+    min-height: 100vh;
+    background: #000;
+    padding: 18vh 6vw 22vh;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hero-subtitle {
+    max-width: 60ch;
+    color: #ffffff;
+    font-family: 'Saans', system-ui, -apple-system, sans-serif;
+    font-weight: 400;
+    font-size: clamp(1.125rem, 1.6vw, 1.75rem);
+    line-height: 1.45;
+    letter-spacing: -0.005em;
+    text-align: left;
+}
+
+.hero-subtitle p {
+    margin: 0;
+}
+
+.hero-subtitle p + p {
+    margin-top: 1.4em;
+}
+
+/* ===== Top-left hamburger menu (reveals as square reaches its corner) ===== */
+.menu {
+    position: fixed;
+    top: 32px;
+    left: 32px;
+    z-index: 12;
+    opacity: var(--menu-opacity, 0);
+    color: #ffffff;
+    font-family: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+    font-weight: 800;
+    text-transform: lowercase;
+    letter-spacing: -0.02em;
+    font-size: 1.35rem;
+    line-height: 1.5;
+    transition: opacity 0.35s ease;
+    filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.55));
+}
+
+.menu-toggle {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 44px;
+    height: 30px;
+    cursor: pointer;
+    padding: 0;
+    background: none;
+    border: none;
+}
+
+.menu-line {
+    display: block;
+    width: 100%;
+    height: 4px;
+    background: #ffffff;
+    transition: width 0.3s ease, transform 0.3s ease;
+}
+
+.menu:hover .menu-line:nth-child(1) { width: 60%; }
+.menu:hover .menu-line:nth-child(3) { width: 80%; }
+
+.menu-list {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    margin: 16px 0 0 0;
+    padding: 0;
+    list-style: none;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity 0.25s ease 0.05s, transform 0.25s ease 0.05s;
+    pointer-events: none;
+}
+
+/* Invisible hit-area bridging the gap between the toggle and the list,
+   so the menu stays open while the cursor crosses the gap. */
+.menu-list::before {
+    content: '';
+    position: absolute;
+    top: -20px;
+    left: -8px;
+    right: -8px;
+    height: 24px;
+}
+
+.menu:hover .menu-list {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.menu-list li {
+    margin: 1px 0;
+}
+
+.menu-list a {
+    display: inline-block;
+    color: inherit;
+    text-decoration: none;
+    padding: 1px 2px 1px 0;
+    transition: opacity 0.2s ease;
+}
+
+.menu-list a:hover { opacity: 0.55; }
+
+/* ===== Rolling phrase ("we code / places → ideas") ===== */
+.phrase {
+    position: fixed;
+    bottom: 10vh;
+    left: 5vw;
+    right: auto;
+    z-index: 8;
+    pointer-events: none;
+    text-align: left;
+    font-family: 'Saans', 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+    font-weight: 800;
+    color: #ffffff;
+    text-transform: lowercase;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+    mix-blend-mode: difference;
+    /* After the hero ends, JS sets this to translate the phrase to the
+       midpoint between the video's end and the subtitle's start, then
+       lets it scroll with the page (anchored to that document position). */
+    transform: translateY(var(--phrase-anchor-ty, 0px));
+    will-change: transform;
+}
+
+.phrase-inner {
+    display: inline-block;
+    transform: translateY(var(--phrase-inner-ty, 110%));
+    opacity: var(--phrase-inner-op, 0);
+    will-change: transform, opacity;
+}
+
+.phrase-line {
+    display: block;
+    font-size: clamp(3.75rem, 10.5vw, 12.5rem);
+}
+
+.phrase-rolling {
+    position: relative;
+    height: var(--phrase-rolling-h, 1em);
+    overflow: hidden;
+}
+
+/* In-flow ghost that expands the rolling line's max-content so the widest word
+   ("memories") fits without wrapping/clipping. */
+.phrase-rolling-ghost {
+    display: inline-block;
+    visibility: hidden;
+    white-space: nowrap;
+}
+
+.phrase-rolling .word {
+    position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
-    mix-blend-mode: difference;
+    white-space: nowrap;
+    will-change: transform, opacity;
+}
+
+.phrase-rolling .w1 {
+    transform: translateY(var(--w1-ty, 0%));
+    opacity: var(--w1-op, 1);
+}
+
+.phrase-rolling .w2 {
+    transform: translateY(var(--w2-ty, 110%));
+    opacity: var(--w2-op, 0);
+}
+
+.phrase-rolling .w3 {
+    transform: translateY(var(--w3-ty, 110%));
+    opacity: var(--w3-op, 0);
+}
+
+/* ===== Static-line "we" → "the" swap, in flow with the gap + "code" =====
+   No overflow:hidden and no explicit height — those force the inline-block's
+   baseline to its bottom margin edge, which misaligns "we" vs "code" and
+   bloats the line height. Letting it size naturally keeps everything on the
+   same baseline as the surrounding text. */
+.phrase-static-roll {
+    display: inline-block;
+    position: relative;
+    vertical-align: baseline;
+    /* Default 0 → slot width follows sw1's natural "we" width.
+       At the end transition this grows to fit "the". */
+    min-width: var(--phrase-static-roll-min-w, 0);
+}
+
+.phrase-static-roll .sw1 {
+    display: inline-block;             /* in flow: defines natural slot width */
+    transform: translateY(var(--sw1-ty, 0%));
+    opacity: var(--sw1-op, 1);
+    will-change: transform, opacity;
+}
+
+.phrase-static-roll .sw2 {
+    position: absolute;                /* out of flow: doesn't widen slot */
+    left: 0;
+    top: 0;                            /* baseline-aligned with sw1 (same font) */
+    white-space: nowrap;
+    transform: translateY(var(--sw2-ty, 110%));
+    opacity: var(--sw2-op, 0);
+    will-change: transform, opacity;
+}
+
+/* Word gap — natural space width during the phrase, closes to 0 to form "thecode" */
+.phrase-static-gap {
+    display: inline-block;
+    width: var(--phrase-static-gap-w, 0.27em);
+}
+
+.phrase-static-code {
+    display: inline-block;
+}
+
+/* The "o" slot sizes to its natural "o" letter so the square ends up exactly
+   where the "o" would be — same widths and gaps as the surrounding letters. */
+.phrase-o-slot {
+    display: inline-block;
+    position: relative;
+    vertical-align: baseline;
+}
+
+.phrase-o-letter {
+    opacity: var(--phrase-o-op, 1);
+    will-change: opacity;
+}
+
+@media (max-width: 768px) {
+    :root {
+        --logo-width-vw: 80;
+    }
 }
