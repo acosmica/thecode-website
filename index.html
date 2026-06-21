@@ -6,7 +6,7 @@
     <!--====== Required meta tags ======-->
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
-    <meta name="description" content="">
+    <meta name="description" content="a pioneer creative studio at the intersection of art, design, and technology.">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 
     <meta property='og:title' content='thecode' />
@@ -19,12 +19,10 @@
 
     <title>thecode</title>
 
-    <!-- preconnect to third-party origins so DNS/TLS happens in parallel with HTML parse -->
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <!-- preload the SVG masks used at scroll 0 so they're not discovered after CSS parses -->
     <link rel="preload" href="res/thecode-text.svg" as="image">
     <link rel="preload" href="res/thecode-square.svg" as="image">
 
@@ -33,7 +31,6 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="icon" href="res/favicon.png">
 
-    <!-- defer: download in parallel with parse, execute in order after DOM is built -->
     <script defer src="https://cdn.jsdelivr.net/npm/p5@1.6.0/lib/p5.min.js"></script>
     <script defer src="sketch.js"></script>
     <script defer src="js/scroll.js"></script>
@@ -44,15 +41,13 @@
         <div class="sticky-wrap">
             <div class="bg-canvas" id="container"></div>
 
-            <!-- bgVideo isn't needed until ~scroll 42%; preload just metadata, JS triggers .play() when threshold hit -->
-            <video class="bg-video" id="bgVideo" muted loop playsinline preload="metadata">
-                <source src="content/thecode1.mp4" type="video/mp4">
+            <video class="bg-video" id="bgVideo" muted loop playsinline preload="auto">
+                <source src="content/thecodefinal_loop.mp4" type="video/mp4">
             </video>
 
             <div class="text-mask-layer">
-                <!-- textVideo is the primary content video; needs to be ready early -->
-                <video class="masked-video" id="textVideo" autoplay muted loop playsinline preload="auto">
-                    <source src="content/thecode1.mp4" type="video/mp4">
+                <video class="masked-video" id="textVideo" muted loop playsinline preload="auto">
+                    <source src="content/thecodefinal_loop.mp4" type="video/mp4">
                 </video>
             </div>
 
@@ -61,27 +56,33 @@
     </section>
 
     <div class="square-layer" id="squareLayer">
-        <!-- squareVideo: small + briefly visible; lazy-loaded by scroll.js once user begins scrolling -->
-        <video class="masked-video" id="squareVideo" muted loop playsinline preload="metadata">
-            <source src="content/thecode1.mp4" type="video/mp4">
+        <video class="masked-video" id="squareVideo" muted loop playsinline preload="auto">
+            <source src="content/thecodefinal_loop.mp4" type="video/mp4">
         </video>
     </div>
 
     <div class="square-white-layer" id="squareWhiteLayer"></div>
 
-    <nav class="menu" id="menu">
-        <button class="menu-toggle" aria-label="Open menu">
-            <span class="menu-line"></span>
-            <span class="menu-line"></span>
-            <span class="menu-line"></span>
+    <header class="site-header menu" id="siteHeader">
+        <button class="header-toggle" id="headerToggle" aria-label="Toggle navigation">
+            <span></span>
+            <span></span>
+            <span></span>
         </button>
-        <ul class="menu-list">
-            <li><a href="#commercial">commercial</a></li>
-            <li><a href="#arts">arts</a></li>
-            <li><a href="#about">about</a></li>
-            <li><a href="#contact">contact</a></li>
-        </ul>
-    </nav>
+        <nav class="header-nav" id="headerNav" aria-label="Main navigation">
+            <ul>
+                <li><a href="brands.html">brands</a></li>
+                <li><a href="artistic.html">artistic</a></li>
+                <li><a href="festivals.html">festivals</a></li>
+                <li><a href="about.html">about</a></li>
+                <li><a href="contact.html">contact</a></li>
+            </ul>
+        </nav>
+        <a href="index.html" class="header-logo" id="headerLogo">
+            <img src="res/thecode.svg" alt="thecode">
+        </a>
+    </header>
+    <div class="header-travel-sq" id="headerTravelSq" aria-hidden="true"></div>
 
     <div class="phrase" id="phrase">
         <div class="phrase-inner">
@@ -100,7 +101,55 @@
             <p>a pioneer creative studio specialized in creating new immersive experiences. We are a full-service immersive agency with a multidisciplinary team that explores and experiments at the intersection of art, design, and technology.</p>
             <p>In our creative laboratory, we dream and project the magical.</p>
         </div>
+        <div class="after-hero-wordmark">thecode</div>
     </section>
+
+    <footer class="site-footer">
+        <div class="footer-top">
+            <div class="footer-brand">
+                <a href="index.html" class="footer-logo">thecode</a>
+                <p class="footer-tagline">A pioneer creative studio at the intersection of art, design, and technology. We code ideas into living experiences.</p>
+            </div>
+
+            <div class="footer-col">
+                <h5>work</h5>
+                <ul class="footer-links">
+                    <li><a href="brands.html">brands</a></li>
+                    <li><a href="artistic.html">artistic</a></li>
+                    <li><a href="festivals.html">festivals</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h5>services</h5>
+                <ul class="footer-links">
+                    <li><a href="about.html">interactive installations</a></li>
+                    <li><a href="about.html">video mapping</a></li>
+                    <li><a href="about.html">physical computing</a></li>
+                    <li><a href="about.html">generative AI</a></li>
+                    <li><a href="about.html">festival production</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h5>studio</h5>
+                <ul class="footer-links">
+                    <li><a href="about.html">about</a></li>
+                    <li><a href="contact.html">contact</a></li>
+                    <li><a href="#">instagram</a></li>
+                    <li><a href="#">vimeo</a></li>
+                    <li><a href="#">linkedin</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p class="footer-copy">© 2026 thecode. All rights reserved.</p>
+            <p class="footer-location">Salvador, Brazil · New York, USA</p>
+        </div>
+    </footer>
+
+    <script src="js/header.js"></script>
 
     <!-- Google tag (gtag.js) — async, non-blocking -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-S47YJRKSS8"></script>

@@ -6,6 +6,10 @@
   const squareVideo = document.getElementById('squareVideo');
   if (!hero) return;
 
+  // Force the browser to start downloading the video immediately, regardless of
+  // preload heuristics. All three share the same URL so only one network request fires.
+  [textVideo, squareVideo, bgVideo].forEach(v => { if (v) v.load(); });
+
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const easeInOut = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
@@ -49,41 +53,51 @@
   }
 
   // ---- Video bootstrap & sync ----
-  // textVideo: autoplay attr, downloads + plays immediately
-  // squareVideo: lazy — start as soon as user begins to interact (or shortly after load)
-  // bgVideo: starts only when text mask is about to fade (saves the 27MB until needed)
-  let squareVideoStarted = false;
-  let bgVideoStarted = false;
+  // textVideo is the single decode source. squareVideo and bgVideo consume its
+  // captureStream() so the browser only decodes the file once — no decoder-budget
+  // stalls and perfect sync with zero drift. Safari fallback plays separately.
+  let allVideosStarted = false;
+  let usingCaptureStream = false;
 
-  function startSquareVideoIfNeeded() {
-    if (squareVideoStarted || !squareVideo) return;
-    squareVideoStarted = true;
+  function startAllVideosIfNeeded() {
+    if (allVideosStarted) return;
+    allVideosStarted = true;
     try {
-      if (textVideo) squareVideo.currentTime = textVideo.currentTime;
-      squareVideo.play().catch(() => {});
-    } catch (e) { /* ignore */ }
+      textVideo.currentTime = 0;
+      textVideo.play().catch(() => {});
+
+      if (typeof textVideo.captureStream === 'function') {
+        usingCaptureStream = true;
+        const stream = textVideo.captureStream();
+        [squareVideo, bgVideo].forEach(v => {
+          if (!v) return;
+          v.srcObject = stream;
+          v.play().catch(() => {});
+        });
+      } else {
+        // Safari: play each independently and keep them synced manually
+        [squareVideo, bgVideo].forEach(v => {
+          if (!v) return;
+          v.currentTime = 0;
+          v.play().catch(() => {});
+        });
+      }
+    } catch (e) {}
   }
-  function startBgVideoIfNeeded() {
-    if (bgVideoStarted || !bgVideo) return;
-    bgVideoStarted = true;
-    try {
-      if (textVideo) bgVideo.currentTime = textVideo.currentTime;
-      bgVideo.play().catch(() => {});
-    } catch (e) { /* ignore */ }
+
+  // Only needed for the Safari fallback path
+  function syncAllVideos() {
+    if (!allVideosStarted || usingCaptureStream || !textVideo) return;
+    const t = textVideo.currentTime;
+    [squareVideo, bgVideo].forEach(v => {
+      if (!v) return;
+      try {
+        if (v.paused) v.play().catch(() => {});
+        if (Math.abs(v.currentTime - t) > 0.5) v.currentTime = t;
+      } catch (e) {}
+    });
   }
-  function syncSquareVideo() {
-    if (!squareVideoStarted || !squareVideo || !textVideo) return;
-    try { squareVideo.currentTime = textVideo.currentTime; } catch (e) {}
-  }
-  // Kick off square video shortly after first paint (gives critical render priority)
-  if (squareVideo) {
-    if ('requestIdleCallback' in window) {
-      requestIdleCallback(startSquareVideoIfNeeded, { timeout: 600 });
-    } else {
-      setTimeout(startSquareVideoIfNeeded, 400);
-    }
-    setInterval(syncSquareVideo, 5000);
-  }
+  setInterval(syncAllVideos, 1000);
 
   let ticking = false;
 
@@ -125,15 +139,11 @@
     const textLayerOpacity = ae * (1 - fadeT);
     const bgVideoOpacity = fadeT;
 
-    // ===== Menu fades in just before the square reaches its final corner =====
-    const menuOpacity = clamp((p - (SQUARE_FINAL_END - 0.03)) / 0.03, 0, 1);
+    // ===== Menu fades in as soon as the thecode text has fully disappeared =====
+    const menuOpacity = clamp((fadeT - 0.85) / 0.15, 0, 1);
 
-    // Kick off the bg-video the moment it first needs to be visible.
-    // Start ~3% of scroll early so the 27MB has buffer time to load.
-    if (maskSizeVw > FADE_START_VW - 30) startBgVideoIfNeeded();
-
-    // Start square video the moment user begins scrolling (if not already started)
-    if (p > 0) startSquareVideoIfNeeded();
+    // Start all three videos together the moment white text begins to fade
+    if (p > 0) startAllVideosIfNeeded();
 
     // ===== Square =====
     // Phase A: tracks text scale/position, white fades 1->0, video layer fades 0->1 (mirrors text)
@@ -282,6 +292,19 @@
         phraseOLetterOp = 1 - tg;
       }
     }
+
+    // Viewport-slice for squareVideo: position the full-viewport video so it shows
+    // the same region as the background at the square's current viewport position,
+    // then counter-rotate so the content stays viewport-aligned as the square spins.
+    const sqW_px = sqW_vw * window.innerWidth / 100;
+    const sqCx_px = sqCx_vw * window.innerWidth / 100;
+    const sqCy_px = sqCy_vw * window.innerHeight / 100;
+    const sqVideoLeft = sqW_px / 2 - window.innerWidth / 2 - sqCx_px;
+    const sqVideoTop  = sqW_px / 2 - window.innerHeight / 2 - sqCy_px;
+    root.style.setProperty('--sq-video-left', sqVideoLeft.toFixed(2) + 'px');
+    root.style.setProperty('--sq-video-top',  sqVideoTop.toFixed(2)  + 'px');
+    root.style.setProperty('--sq-video-origin-x', (50 + sqCx_vw).toFixed(3) + '%');
+    root.style.setProperty('--sq-video-origin-y', (50 + sqCy_vw).toFixed(3) + '%');
 
     root.style.setProperty('--mask-size', maskSizeVw.toFixed(2) + 'vw');
     root.style.setProperty('--white-text-opacity', whiteTextOpacity.toFixed(4));

@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="description" content="Brand activations and commercial work by thecode studio.">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <meta property='og:title' content='thecode — brands' />
+    <meta property='og:image' content='res/thumbnail.jpeg' />
+    <meta property='og:description' content='Brand activations and commercial work by thecode studio.' />
+    <meta property='og:url' content='https://thecode.art/brands.html' />
+    <meta property="og:type" content='website' />
+
+    <title>thecode — brands</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="res/favicon.png">
+
+    <script defer src="https://cdn.jsdelivr.net/npm/p5@1.6.0/lib/p5.min.js"></script>
+    <script defer src="sketch.js"></script>
+</head>
+
+<body class="inner-page brands-page">
+
+    <!-- p5 gradient canvas — fixed behind page content -->
+    <div id="container" class="brands-bg-canvas"></div>
+
+    <!-- SVG filter for hover text distortion -->
+    <svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+        <defs>
+            <filter id="brands-warp" x="-5%" y="-5%" width="110%" height="110%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.12" numOctaves="2" seed="7" result="noise"/>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+        </defs>
+    </svg>
+
+    <!-- Logo cursor — thecode square, inverts colors of whatever is beneath -->
+    <div class="brands-cursor" aria-hidden="true"></div>
+
+    <header class="site-header" id="siteHeader">
+        <button class="header-toggle" id="headerToggle" aria-label="Toggle navigation">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <nav class="header-nav" id="headerNav" aria-label="Main navigation">
+            <ul>
+                <li><a href="index.html">home</a></li>
+                <li><a href="brands.html">brands</a></li>
+                <li><a href="artistic.html">artistic</a></li>
+                <li><a href="festivals.html">festivals</a></li>
+                <li><a href="about.html">about</a></li>
+                <li><a href="contact.html">contact</a></li>
+            </ul>
+        </nav>
+        <a href="index.html" class="header-logo" id="headerLogo">
+            <img src="res/thecode.svg" alt="thecode">
+        </a>
+    </header>
+
+    <div class="header-travel-sq" id="headerTravelSq" aria-hidden="true"></div>
+
+    <!-- Open space to see gradient behind -->
+    <div class="brands-gradient-gap"></div>
+
+    <section class="work-section brands-work-section" id="brands">
+        <!-- Video background hero + knockout title -->
+        <div class="brands-hero">
+            <video class="brands-hero-video" muted loop playsinline preload="auto">
+                <source src="content/thecodefinal_loop.mp4" type="video/mp4">
+            </video>
+            <!-- Black overlay — mix-blend-mode:multiply so "brands" text is a transparent window -->
+            <div class="brands-hero-overlay">
+                <h2 class="brands-hero-title">brands</h2>
+            </div>
+        </div>
+        <!-- Intro text on solid black -->
+        <div class="brands-intro brands-reveal">
+            <p class="section-intro">We partner with globally recognized brands to design interactive experiences that transform audiences into participants. From large-scale urban activations to precision-engineered physical computing, every project is built to leave a mark.</p>
+        </div>
+        <!-- Brand project grid -->
+        <div class="brands-projects">
+            <div class="project-grid">
+
+                <!-- São João VaideBet — featured wide -->
+                <article class="project-card project-card--wide brands-reveal">
+                    <div class="card-media">
+                        <video src="projects/brands/Kaleidoscope/hero%20video/kaleidoscope.mp4" muted loop playsinline autoplay></video>
+                        <div class="card-title-overlay">são joão vaidebet</div>
+                        <div class="card-overlay">
+                            <p class="card-excerpt">A kaleidoscopic interactive experience that became the beating heart of VaideBet's São João activation — where folk spirit collided with real-time generative visuals and crowd energy.</p>
+                        </div>
+                    </div>
+                    <div class="card-info">
+                        <div class="card-header">
+                            <h3 class="card-title">são joão vaidebet</h3>
+                            <span class="card-year">2023</span>
+                        </div>
+                        <div class="card-meta-row">
+                            <p class="card-subtitle">VaideBet · SoulJoão</p>
+                            <div class="card-tags">
+                                <span class="tag">Interactive</span>
+                                <span class="tag">AV</span>
+                                <span class="tag">Brand</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Interactive Christmas -->
+                <article class="project-card brands-reveal">
+                    <div class="card-media">
+                        <img src="projects/brands/Coca-Cola%20Christmas/hero%20image/cocacola-03.gif" loading="lazy" alt="Interactive Christmas">
+                        <div class="card-title-overlay">interactive christmas</div>
+                        <div class="card-overlay">
+                            <p class="card-excerpt">A festive interactive installation for Coca-Cola inviting visitors to co-create a living Christmas tree through collective movement and real-time visual response.</p>
+                        </div>
+                    </div>
+                    <div class="card-info">
+                        <div class="card-header">
+                            <h3 class="card-title">interactive christmas</h3>
+                            <span class="card-year">2023</span>
+                        </div>
+                        <div class="card-meta-row">
+                            <p class="card-subtitle">Coca-Cola</p>
+                            <div class="card-tags">
+                                <span class="tag">Interactive</span>
+                                <span class="tag">Installation</span>
+                                <span class="tag">Brand</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Memorize -->
+                <article class="project-card brands-reveal">
+                    <div class="card-media">
+                        <video src="projects/brands/Heineken%20Memorize/hero%20video/memorize-video-o1.mp4" muted loop playsinline autoplay></video>
+                        <div class="card-title-overlay">memorize</div>
+                        <div class="card-overlay">
+                            <p class="card-excerpt">An immersive memory-game installation using physical computing and reactive visuals to turn brand engagement into a genuine test of recall, rhythm, and presence.</p>
+                        </div>
+                    </div>
+                    <div class="card-info">
+                        <div class="card-header">
+                            <h3 class="card-title">memorize</h3>
+                            <span class="card-year">2022</span>
+                        </div>
+                        <div class="card-meta-row">
+                            <p class="card-subtitle">Heineken Brasil</p>
+                            <div class="card-tags">
+                                <span class="tag">Interactive</span>
+                                <span class="tag">Installation</span>
+                                <span class="tag">Brand</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Store in Store -->
+                <article class="project-card brands-reveal">
+                    <div class="card-media">
+                        <video src="projects/brands/Heineken%20Store%20in%20a%20Store/hero-video/storeinstore-01.mp4" muted loop playsinline autoplay></video>
+                        <div class="card-title-overlay">store in store</div>
+                        <div class="card-overlay">
+                            <p class="card-excerpt">A retail-within-retail pop-up environment blending physical computing, spatial design, and live interaction to transform the floor into a branded conversation.</p>
+                        </div>
+                    </div>
+                    <div class="card-info">
+                        <div class="card-header">
+                            <h3 class="card-title">store in store</h3>
+                            <span class="card-year">2021</span>
+                        </div>
+                        <div class="card-meta-row">
+                            <p class="card-subtitle">Heineken Brasil</p>
+                            <div class="card-tags">
+                                <span class="tag">Retail</span>
+                                <span class="tag">Interactive</span>
+                                <span class="tag">Brand</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Shine -->
+                <article class="project-card project-card--wide brands-reveal">
+                    <div class="card-media">
+                        <video src="projects/brands/Heineken%20Shine/hero-video/hnk-shine-videio.mp4" muted loop playsinline autoplay></video>
+                        <div class="card-title-overlay">shine</div>
+                        <div class="card-overlay">
+                            <p class="card-excerpt">A large-scale projection experience using architectural video mapping to transform a landmark venue into a living canvas celebrating luminosity, movement, and shared joy.</p>
+                        </div>
+                    </div>
+                    <div class="card-info">
+                        <div class="card-header">
+                            <h3 class="card-title">shine</h3>
+                            <span class="card-year">2020</span>
+                        </div>
+                        <div class="card-meta-row">
+                            <p class="card-subtitle">Heineken Brasil · TIWA</p>
+                            <div class="card-tags">
+                                <span class="tag">AV</span>
+                                <span class="tag">Mapping</span>
+                                <span class="tag">Brand</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+            </div>
+        </div>
+    </section>
+
+    <footer class="site-footer">
+        <div class="footer-top">
+            <div class="footer-brand">
+                <a href="index.html" class="footer-logo">thecode</a>
+                <p class="footer-tagline">A pioneer creative studio at the intersection of art, design, and technology. We code ideas into living experiences.</p>
+            </div>
+            <div class="footer-col">
+                <h5>work</h5>
+                <ul class="footer-links">
+                    <li><a href="brands.html">brands</a></li>
+                    <li><a href="artistic.html">artistic</a></li>
+                    <li><a href="festivals.html">festivals</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h5>services</h5>
+                <ul class="footer-links">
+                    <li><a href="about.html">interactive installations</a></li>
+                    <li><a href="about.html">video mapping</a></li>
+                    <li><a href="about.html">physical computing</a></li>
+                    <li><a href="about.html">generative AI</a></li>
+                    <li><a href="about.html">festival production</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h5>studio</h5>
+                <ul class="footer-links">
+                    <li><a href="about.html">about</a></li>
+                    <li><a href="contact.html">contact</a></li>
+                    <li><a href="#">instagram</a></li>
+                    <li><a href="#">vimeo</a></li>
+                    <li><a href="#">linkedin</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p class="footer-copy">© 2026 thecode. All rights reserved.</p>
+            <p class="footer-location">Salvador, Brazil · New York, USA</p>
+        </div>
+    </footer>
+
+    <script src="js/header.js"></script>
+    <script src="js/brands.js"></script>
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-S47YJRKSS8"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-S47YJRKSS8');
+    </script>
+</body>
+
+</html>
