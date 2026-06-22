@@ -41,23 +41,27 @@
         <div class="sticky-wrap">
             <div class="bg-canvas" id="container"></div>
 
-            <video class="bg-video" id="bgVideo" muted loop playsinline preload="auto">
-                <source src="content/thecodefinal_loop.mp4" type="video/mp4">
+            <video class="bg-video" id="bgVideo" muted loop playsinline preload="auto" poster="content/thecodefinal_loop-poster.jpg">
+                <source src="content/thecodefinal_loop.webm" type="video/webm">
+                <source src="content/thecodefinal_loop.opt.mp4" type="video/mp4">
             </video>
 
             <div class="text-mask-layer">
-                <video class="masked-video" id="textVideo" muted loop playsinline preload="auto">
-                    <source src="content/thecodefinal_loop.mp4" type="video/mp4">
+                <video class="masked-video" id="textVideo" muted loop playsinline preload="auto" poster="content/thecodefinal_loop-poster.jpg">
+                    <source src="content/thecodefinal_loop.webm" type="video/webm">
+                    <source src="content/thecodefinal_loop.opt.mp4" type="video/mp4">
                 </video>
             </div>
 
             <div class="text-white-layer"></div>
         </div>
+        <!-- <div class="scroll-hint-arrow" aria-hidden="true">∨</div> -->
     </section>
 
     <div class="square-layer" id="squareLayer">
-        <video class="masked-video" id="squareVideo" muted loop playsinline preload="auto">
-            <source src="content/thecodefinal_loop.mp4" type="video/mp4">
+        <video class="masked-video" id="squareVideo" muted loop playsinline preload="auto" poster="content/thecodefinal_loop-poster.jpg">
+            <source src="content/thecodefinal_loop.webm" type="video/webm">
+            <source src="content/thecodefinal_loop.opt.mp4" type="video/mp4">
         </video>
     </div>
 
@@ -98,17 +102,21 @@
 
     <section class="after-hero">
         <div class="hero-subtitle">
-            <p>a pioneer creative studio specialized in creating new immersive experiences. We are a full-service immersive agency with a multidisciplinary team that explores and experiments at the intersection of art, design, and technology.</p>
-            <p>In our creative laboratory, we dream and project the magical.</p>
+            <p>thecode is a pioneer creative studio at the intersection of art, design, and technology. We build immersive experiences, interactive installations, audiovisual performances, and live activations that transform environments into stories and audiences into participants.</p>
+            <p>Based between Salvador and New York, we work with brands, cultural institutions, festivals, and independent artists through a multidisciplinary practice shaped by research, experimentation, and creative technology.</p>
         </div>
-        <div class="after-hero-wordmark">thecode</div>
+        <div class="home-cta-group" aria-label="Explore pages">
+            <a class="home-cta-link" href="brands.html">brands</a>
+            <a class="home-cta-link" href="artistic.html">artistic</a>
+            <a class="home-cta-link" href="festivals.html">festivals</a>
+            <a class="home-cta-link" href="about.html">about</a>
+        </div>
     </section>
 
     <footer class="site-footer">
         <div class="footer-top">
             <div class="footer-brand">
                 <a href="index.html" class="footer-logo">thecode</a>
-                <p class="footer-tagline">A pioneer creative studio at the intersection of art, design, and technology. We code ideas into living experiences.</p>
             </div>
 
             <div class="footer-col">
@@ -137,8 +145,8 @@
                     <li><a href="about.html">about</a></li>
                     <li><a href="contact.html">contact</a></li>
                     <li><a href="#">instagram</a></li>
-                    <li><a href="#">vimeo</a></li>
-                    <li><a href="#">linkedin</a></li>
+                    <li hidden><a href="#">vimeo</a></li>
+                    <li hidden><a href="#">linkedin</a></li>
                 </ul>
             </div>
         </div>
