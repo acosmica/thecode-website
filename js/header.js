@@ -95,3 +95,16 @@
         if (e.key === 'Escape' && isOpen) closeMenu();
     });
 })();
+
+(function () {
+    var nodes = document.querySelectorAll('.js-email');
+    if (!nodes.length) return;
+    nodes.forEach(function (el) {
+        var user = el.getAttribute('data-user');
+        var domain = el.getAttribute('data-domain');
+        if (!user || !domain) return;
+        var addr = user + '@' + domain;
+        el.setAttribute('href', 'mailto:' + addr);
+        if (el.getAttribute('data-keep-text') === null) el.textContent = addr;
+    });
+})();
