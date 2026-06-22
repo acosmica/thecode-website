@@ -1,6 +1,7 @@
 (function () {
   const hero = document.getElementById('hero');
   const root = document.documentElement;
+  const stickyWrap = hero ? hero.querySelector('.sticky-wrap') : null;
   const textVideo = document.getElementById('textVideo');
   const bgVideo = document.getElementById('bgVideo');
   const squareVideo = document.getElementById('squareVideo');
@@ -58,6 +59,7 @@
   // stalls and perfect sync with zero drift. Safari fallback plays separately.
   let allVideosStarted = false;
   let usingCaptureStream = false;
+  let scrollHintTimeout = null;
 
   function startAllVideosIfNeeded() {
     if (allVideosStarted) return;
@@ -83,6 +85,56 @@
         });
       }
     } catch (e) {}
+  }
+
+  function playInitialScrollHint(onComplete) {
+    if (!stickyWrap) return;
+    if (window.scrollY > 2) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    stickyWrap.classList.add('scroll-hint-active');
+    stickyWrap.addEventListener('animationend', function handleHintEnd() {
+      stickyWrap.classList.remove('scroll-hint-active');
+      stickyWrap.removeEventListener('animationend', handleHintEnd);
+      if (typeof onComplete === 'function') onComplete();
+    });
+  }
+
+  function clearScrollHintLoop() {
+    if (scrollHintTimeout) {
+      clearTimeout(scrollHintTimeout);
+      scrollHintTimeout = null;
+    }
+    if (stickyWrap) stickyWrap.classList.remove('scroll-hint-active');
+  }
+
+  function scheduleScrollHintBurst(delayMs) {
+    clearScrollHintLoop();
+    scrollHintTimeout = window.setTimeout(function runBurst() {
+      if (!stickyWrap) return;
+      if (window.scrollY > 2) {
+        clearScrollHintLoop();
+        return;
+      }
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      playInitialScrollHint(function queueNextCycle() {
+        scrollHintTimeout = window.setTimeout(function nextCycle() {
+          scheduleScrollHintBurst(0);
+        }, 10000);
+      });
+    }, delayMs);
+  }
+
+  function restartScrollHintLoop() {
+    if (!stickyWrap) return;
+    if (window.scrollY > 2) {
+      clearScrollHintLoop();
+      return;
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    scheduleScrollHintBurst(5000);
   }
 
   // Only needed for the Safari fallback path
@@ -374,4 +426,5 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll, { passive: true });
   update();
+  restartScrollHintLoop();
 })();

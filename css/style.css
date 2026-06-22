@@ -58,6 +58,45 @@ body {
     height: 100vh;
     width: 100%;
     overflow: hidden;
+    z-index: 1;
+}
+
+.scroll-hint-arrow {
+    position: absolute;
+    top: calc(100vh - 42px);
+    left: 50%;
+    /* transform: translateX(-50%) translateY(10px); */
+    z-index: 0;
+    pointer-events: none;
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.35rem, 2vw, 1.9rem);
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.82);
+    text-shadow: 0 0 18px rgba(255, 255, 255, 0.22);
+    opacity: 80;
+}
+
+@keyframes scrollHintNudge {
+    0% {
+        transform: translateY(0);
+    }
+    10% {
+        transform: translateY(-5vh);
+    }
+    30% {
+        transform: translateY(0);
+    }
+    40% {
+        transform: translateY(-4vh);
+    }
+    100% {
+        transform: translateY(0);
+    }
+}
+
+.sticky-wrap.scroll-hint-active {
+    animation: scrollHintNudge 3s cubic-bezier(0.22, 1, 0.36, 1) 0.35s 1 both;
 }
 
 .bg-canvas {
@@ -216,6 +255,7 @@ body {
     line-height: 1.45;
     letter-spacing: -0.005em;
     text-align: left;
+    margin-top: 3em;
 }
 
 .hero-subtitle p {
@@ -942,7 +982,7 @@ body {
 .site-footer {
     background: #000;
     border-top: 1px solid rgba(255, 255, 255, 0.1);
-    padding: 6vh 6vw 5vh;
+    padding: 3vh 6vw 1vh;
     box-sizing: border-box;
 }
 
@@ -952,7 +992,6 @@ body {
     gap: 4vw;
     padding-bottom: 5vh;
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    margin-bottom: 3vh;
     align-items: start;
 }
 
@@ -1307,11 +1346,6 @@ body {
     padding-top: calc(80px + 7vh);
 }
 
-/* Brands page has its own gradient gap above — no extra padding needed */
-.inner-page .brands-work-section {
-    padding: 0;
-}
-
 /* On small screens: nav becomes a fixed dropdown below the header */
 @media (max-width: 860px) {
     .site-header {
@@ -1345,9 +1379,9 @@ body {
         transform: translateY(-8px);
     }
 
-    .header-nav.is-open {
+    .site-header .header-nav.is-open {
         opacity: 1;
-        transform: translateY(0);
+        transform: translateY(-8px);
         pointer-events: auto;
     }
 
@@ -1411,15 +1445,6 @@ body {
     );
 }
 
-/* ─── Brands page hero ─────────────────────────────────────────────────────── */
-.brands-work-section {
-    padding: 0;
-    overflow-x: hidden;
-    position: relative;
-    z-index: 2;
-    margin-top: -28vh;
-}
-
 .brands-hero {
     position: relative;
     height: 55vh;
@@ -1446,9 +1471,16 @@ body {
     background: #000;
     mix-blend-mode: multiply;
     display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
     align-items: flex-start;
     padding: 4vh 6vw 0;
     box-sizing: border-box;
+}
+
+.brands-hero-eyebrow {
+    margin-bottom: 0;
+    color: rgba(255, 255, 255, 0.38);
 }
 
 .brands-hero-title {
@@ -1533,6 +1565,10 @@ body {
     box-sizing: border-box;
 }
 
+.brands-intro .section-intro {
+    max-width: 58ch;
+}
+
 /* ─── Page load animations ──────────────────────────────────────────────────── */
 @keyframes pageReveal {
     from {
@@ -1563,20 +1599,17 @@ body {
     }
 
     /* Primary page content slides up */
-    .inner-page .brands-hero,
     .inner-page .section-header,
     .inner-page .about-manifesto,
     .inner-page .contact-headline {
         animation: pageReveal 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
     }
 
-    .inner-page .brands-intro,
     .inner-page .about-body,
     .inner-page .contact-body {
         animation: pageReveal 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
     }
 
-    .inner-page .brands-3d-container,
     .inner-page .project-grid,
     .inner-page .festivals-grid,
     .inner-page .about-team-placeholder,
