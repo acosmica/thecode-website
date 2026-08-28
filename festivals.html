@@ -115,45 +115,44 @@
     <footer class="site-footer">
         <div class="footer-top">
             <div class="footer-brand">
-                <a href="index.html" class="footer-logo">thecode</a>
-            </div>
-            <div class="footer-col">
-                <h5>work</h5>
-                <ul class="footer-links">
+                <div class="footer-identity">
+                    <a href="index.html" class="footer-logo" aria-label="thecode"><img src="res/thecode-wordmark.png" alt="thecode"></a>
+                    <p class="footer-tagline">project the magic</p>
+                </div>
+                <ul class="footer-nav-links">
+                    <li><a href="index.html">home</a></li>
                     <li><a href="brands.html">brands</a></li>
                     <li><a href="artistic.html">artistic</a></li>
                     <li><a href="festivals.html">festivals</a></li>
-                </ul>
-            </div>
-            <div class="footer-col">
-                <h5>services</h5>
-                <ul class="footer-links">
-                    <li><a href="about.html">interactive installations</a></li>
-                    <li><a href="about.html">video mapping</a></li>
-                    <li><a href="about.html">physical computing</a></li>
-                    <li><a href="about.html">generative AI</a></li>
-                    <li><a href="about.html">festival production</a></li>
-                </ul>
-            </div>
-            <div class="footer-col">
-                <h5>studio</h5>
-                <ul class="footer-links">
                     <li><a href="about.html">about</a></li>
                     <li><a href="contact.html">contact</a></li>
-                    <li><a href="#">instagram</a></li>
-                    <li hidden><a href="#">vimeo</a></li>
-                    <li hidden><a href="#">linkedin</a></li>
                 </ul>
+            </div>
+            <div class="footer-tetris" id="footerTetris">
+                <canvas class="footer-tetris-board" id="footerTetrisBoard" aria-hidden="true"></canvas>
+                <p class="footer-tetris-score">points <span class="footer-tetris-score__value" id="footerTetrisLines">0</span></p>
             </div>
         </div>
         <div class="footer-bottom">
             <p class="footer-copy">© 2026 thecode. All rights reserved.</p>
-            <p class="footer-location">Salvador, Brazil · New York, USA</p>
+            <p class="footer-contact">say hi at <a href="mailto:we@thecode.art">we@thecode.art</a></p>
+            <div class="footer-clocks">
+                <p class="footer-clock">
+                    <span class="footer-clock-city">Salvador, Brazil</span>
+                    <span class="footer-clock-time" id="clockSSA">--:--:--</span>
+                </p>
+                <p class="footer-clock">
+                    <span class="footer-clock-city">New York, USA</span>
+                    <span class="footer-clock-time" id="clockNYC">--:--:--</span>
+                </p>
+            </div>
         </div>
     </footer>
 
     <script src="js/reveal.js"></script>
     <script src="js/header.js"></script>
+    <script src="js/footer-clock.js"></script>
+    <script src="js/footer-tetris.js"></script>
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-S47YJRKSS8"></script>
     <script>

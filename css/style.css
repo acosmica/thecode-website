@@ -17,6 +17,15 @@
     font-display: swap;
 }
 
+@font-face {
+    font-family: 'Saans';
+    src: url('../content/002 - Fontes/WOFF2/SaansTRIAL-Light.woff2') format('woff2'),
+         url('../content/002 - Fontes/WOFF/SaansTRIAL-Light.woff') format('woff');
+    font-weight: 300;
+    font-style: normal;
+    font-display: swap;
+}
+
 :root {
     --logo-width-vw: 50;
 
@@ -238,12 +247,12 @@ body {
     position: relative;
     z-index: 0;
     background: #000;
-    padding: 10vh 6vw 6vh;
+    padding: 11vh 6vw 6vh;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 8vh;
+    gap: 6.5vh;
 }
 
 .hero-subtitle {
@@ -255,7 +264,7 @@ body {
     line-height: 1.45;
     letter-spacing: -0.005em;
     text-align: left;
-    margin-top: 3em;
+    margin-top: 7.5em;
 }
 
 .hero-subtitle p {
@@ -763,37 +772,156 @@ body {
 .about-section {
     position: relative;
     z-index: 0;
-    background: #000;
-    padding: 14vh 6vw 14vh;
+    overflow: hidden;
+    background-color: #000;
+    background-image: url("../content/hero01.jpg");
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    padding: 0;
     box-sizing: border-box;
     border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* One solid black slab — heading + body together — that slides up into place
+   on scroll (js/about.js) as a single contiguous element. */
+/* Fixed image shows through here — the lead-in band before the black slab. */
+.about-lead {
+    height: 58vh;
+}
+
+/* No stacking context here (no z-index) — the heading's blend must reach
+   past the slab to the section's fixed image. */
+.about-slab {
+    position: relative;
+}
+
+/* No black band. Layer 1 only reserves the space now — its text is hidden and
+   the inverted-contrast cut-out is done entirely by layer 2 below. */
+.about-heading {
+    background: transparent;
+    overflow: hidden;
+    padding: calc(80px + 2vh) 6vw 6vh;
+    box-sizing: border-box;
+}
+
+.about-heading:not(.about-heading--invert) .about-manifesto {
+    color: transparent;
+}
+
+/* Layer 2 — the same text with no fill: `difference` against the section's
+   fixed image showing through renders each letter as the opposite colour of
+   the pixels behind it, with no black band around the words. */
+.about-heading--invert {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background: none;
+    mix-blend-mode: difference;
+    pointer-events: none;
 }
 
 .about-manifesto {
     font-family: 'Saans', system-ui, sans-serif;
     font-weight: 800;
-    font-size: clamp(2.75rem, 6vw, 6.5rem);
+    font-size: clamp(5.5rem, 12vw, 13rem);
     letter-spacing: -0.04em;
     text-transform: lowercase;
+    line-height: 1.0;
+    margin: 0;
     color: #fff;
-    line-height: 1.05;
-    max-width: 20ch;
-    margin: 0 0 8vh;
 }
 
+/* Each line rides in from an opposite edge as the section scrolls through
+   (js/about.js drives --am-line1-x / --am-line2-x from -/+ travel to 0). */
+.am-line {
+    display: block;
+}
+
+.am-line--1 {
+    transform: translateX(var(--am-line1-x, 0px));
+}
+
+.am-line--2 {
+    transform: translateX(var(--am-line2-x, 0px));
+}
+
+/* Body zone: opaque black, so the description + services copy always sits on
+   black, never on the image. Stacks vertically: intro row (text + photos)
+   first, then the services list full width below. */
 .about-body {
+    display: flex;
+    flex-direction: column;
+    row-gap: 4vh;
+    background: #000;
+    padding: 7vh 6vw 16vh;
+    box-sizing: border-box;
+}
+
+/* Description on the left, the two photos stacked on the right. */
+.about-intro {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 6vw;
-    margin-bottom: 8vh;
     align-items: start;
+}
+
+/* Loose collage — two smaller prints tilted opposite ways, slightly overlapped. */
+.about-media {
+    display: flex;
+    flex-direction: column;
+    padding: 3vh 0;
+}
+
+.about-media img {
+    display: block;
+    width: 80%;
+    height: auto;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+}
+
+.about-media img:first-child {
+    --rest-rot: -3deg;
+    align-self: flex-start;
+    transform: rotate(var(--rest-rot));
+    position: relative;
+    z-index: 2;
+}
+
+.about-media img:last-child {
+    --rest-rot: 3.5deg;
+    align-self: flex-end;
+    transform: rotate(var(--rest-rot));
+    margin-top: -9%;
+    position: relative;
+    z-index: 1;
+}
+
+/* Each print slides up and untilts into its resting angle as it scrolls in —
+   js/about.js adds .reveal-tilt (start state) then .is-visible (rest). */
+@media (prefers-reduced-motion: no-preference) {
+    .about-media img.reveal-tilt {
+        transition: opacity 0.8s ease, transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .about-media img.reveal-tilt:not(.is-visible) {
+        opacity: 0;
+        transform: translateY(64px) rotate(calc(var(--rest-rot) * 3.2));
+    }
+
+    .about-media img.reveal-tilt.is-visible {
+        opacity: 1;
+        transform: translateY(0) rotate(var(--rest-rot));
+    }
 }
 
 .about-description {
     font-family: 'Saans', system-ui, sans-serif;
     font-weight: 400;
     font-size: clamp(1.05rem, 1.5vw, 1.35rem);
-    color: rgba(255, 255, 255, 0.55);
+    color: #fff;
     line-height: 1.65;
     letter-spacing: -0.01em;
 }
@@ -802,44 +930,87 @@ body {
     margin: 0;
 }
 
+/* Each paragraph slides up into place as it scrolls in — js/about.js adds
+   .reveal-item (start: shifted down + transparent) then .is-visible (rest).
+   A touch more travel + a longer ease so the slide is clearly visible. */
+@media (prefers-reduced-motion: no-preference) {
+    .about-description p.reveal-item:not(.is-visible) {
+        opacity: 0;
+        transform: translateY(46px);
+    }
+
+    .about-description p.reveal-item {
+        transition: opacity 0.7s ease, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+}
+
 .about-description p + p {
-    margin-top: 1.3em;
+    margin-top: 0.9em;
+}
+
+/* Full-width row under the intro. */
+.about-services {
+    padding-top: 4vh;
 }
 
 .about-services h4 {
     font-family: 'Saans', system-ui, sans-serif;
     font-weight: 400;
-    font-size: 0.78rem;
+    font-size: 0.92rem;
     letter-spacing: 0.18em;
     text-transform: uppercase;
     color: rgba(255, 255, 255, 0.25);
     margin: 0 0 1.4rem;
 }
 
-.services-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+/* The services read as one continuous scrolling line — outlined uppercase
+   Saans Heavy, each phrase parted by the square mark. Full-bleed: breaks out
+   of the body's 6vw side padding. */
+.services-ticker {
+    margin: 2.5vh -6vw 0;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
 }
 
-.services-list li {
+.services-ticker__track {
+    display: flex;
+    align-items: center;
+    width: max-content;
+}
+
+/* The track holds the phrase sequence twice; -50% lands exactly one copy
+   over, so the loop is seamless. */
+@keyframes servicesTicker {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .services-ticker__track {
+        animation: servicesTicker 72s linear infinite;
+    }
+}
+
+.services-ticker__phrase {
+    flex: none;
+    padding: 0 2.5vw;
     font-family: 'Saans', system-ui, sans-serif;
     font-weight: 800;
-    font-size: clamp(1.2rem, 2.2vw, 1.85rem);
-    letter-spacing: -0.03em;
-    text-transform: lowercase;
-    color: rgba(255, 255, 255, 0.65);
-    padding: 0.65em 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-    transition: color 0.2s ease;
+    font-size: clamp(2.4rem, 6.5vw, 5.5rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.6);
 }
 
-.services-list li:first-child {
-    border-top: 1px solid rgba(255, 255, 255, 0.07);
-}
-
-.services-list li:hover {
-    color: #fff;
+.services-ticker__mark {
+    flex: none;
+    width: clamp(1.4rem, 2.6vw, 2.4rem);
+    height: auto;
+    opacity: 0.8;
 }
 
 .about-team-placeholder {
@@ -979,49 +1150,78 @@ body {
    SITE FOOTER
    ============================================================ */
 
-.site-footer {
-    background: #000;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    padding: 3vh 6vw 1vh;
-    box-sizing: border-box;
+/* The Tetris board + light-leak live at z-index:-1 in the root stacking
+   context. body's own solid black would paint over anything negative, so let
+   it fall back to html's black instead. */
+body {
+    background: transparent;
 }
 
+/* Site footer — shared across every page. The light-leak sits on a layer
+   BEHIND the footer content and behind the Tetris canvas (which runs up behind
+   the page above). No divider line between the block above and the footer. */
+.site-footer {
+    position: relative;
+    background: transparent;
+    border-top: none;
+    padding: 3vh 6vw 3vh;
+    box-sizing: border-box;
+    /* Drop the page-load reveal: its lingering transform would make the footer
+       a stacking context and trap the z-index:-1 board inside it. !important
+       overrides the reduced-motion media rule further down the sheet. */
+    animation: none !important;
+    transform: none !important;
+}
+
+.site-footer::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+        linear-gradient(rgba(0, 0, 0, 0.74), rgba(0, 0, 0, 0.74)),
+        url("../content/about-footer-bg.jpg");
+    background-size: cover;
+    background-position: 75% center;
+    background-repeat: no-repeat;
+}
+
+/* Two columns: brand + site index on the left, the open Tetris field on the right. */
 .footer-top {
     display: grid;
-    grid-template-columns: 1.6fr 1fr 1fr 1fr;
+    grid-template-columns: max-content 1fr;
     gap: 4vw;
-    padding-bottom: 5vh;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    align-items: start;
+    padding-bottom: 0;
+    align-items: stretch;
 }
 
 .footer-logo {
-    font-family: 'Saans', system-ui, sans-serif;
-    font-weight: 800;
-    font-size: 1.65rem;
-    letter-spacing: -0.04em;
-    text-transform: lowercase;
-    color: #fff;
-    margin: 0 0 0.65rem;
     display: block;
+    margin: 0 0 0.6rem;
     text-decoration: none;
+}
+
+.footer-logo img {
+    display: block;
+    height: 3.2rem;
+    width: auto;
 }
 
 .footer-tagline {
     font-family: 'Saans', system-ui, sans-serif;
-    font-weight: 400;
-    font-size: 0.95rem;
-    color: rgba(255, 255, 255, 0.28);
+    font-weight: 300;
+    font-size: 1.4rem;
+    color: rgba(255, 255, 255, 0.4);
     margin: 0;
-    line-height: 1.6;
-    max-width: 26ch;
-    letter-spacing: -0.01em;
+    line-height: 1.4;
+    letter-spacing: 0.01em;
+    text-transform: lowercase;
 }
 
 .footer-col h5 {
     font-family: 'Saans', system-ui, sans-serif;
     font-weight: 400;
-    font-size: 0.7rem;
+    font-size: 0.85rem;
     letter-spacing: 0.18em;
     text-transform: uppercase;
     color: rgba(255, 255, 255, 0.22);
@@ -1040,7 +1240,7 @@ body {
 .footer-links li a {
     font-family: 'Saans', system-ui, sans-serif;
     font-weight: 800;
-    font-size: 1rem;
+    font-size: 1.25rem;
     letter-spacing: -0.025em;
     text-transform: lowercase;
     color: rgba(255, 255, 255, 0.42);
@@ -1058,16 +1258,160 @@ body {
     justify-content: space-between;
     gap: 1rem;
     flex-wrap: wrap;
+    margin-top: 4vh;
 }
 
 .footer-copy,
-.footer-location {
+.footer-location,
+.footer-contact {
     font-family: 'Saans', system-ui, sans-serif;
     font-weight: 400;
-    font-size: 0.78rem;
+    font-size: 1.05rem;
     color: rgba(255, 255, 255, 0.18);
     margin: 0;
     letter-spacing: 0.03em;
+}
+
+.footer-contact a {
+    color: rgba(255, 255, 255, 0.4);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.footer-contact a:hover {
+    color: #fff;
+}
+
+/* Brand + site index stack, vertically centred against the Tetris field. */
+.footer-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    align-self: center;
+    padding-bottom: 4vh;
+}
+
+/* Footer tetris — rainbow-tinted, playable, hover-steered.
+   No frame: the well spans the open footer width and pieces rest
+   directly on the footer's dividing line. */
+.footer-tetris {
+    position: relative;
+    align-self: stretch;
+    min-width: 0;
+    min-height: 260px;
+}
+
+/* The board is pinned to the bottom of the open footer column but stretches
+   far upward (JS sets top/height) so pieces fall from behind the page content
+   above and only surface inside the footer. z-index:-1 drops it behind
+   everything except the ::before light-leak. */
+.footer-tetris-board {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    bottom: 0;
+    z-index: -1;
+    display: block;
+    background: transparent;
+    pointer-events: none;
+}
+
+.footer-tetris-score {
+    position: absolute;
+    top: 0;
+    right: 0;
+    font-family: 'Saans', system-ui, sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.16);
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+}
+
+/* Quick pop on the score when a point lands. */
+.footer-tetris-score__value {
+    display: inline-block;
+}
+
+@keyframes scorePop {
+    0%   { transform: scale(1); color: rgba(255, 255, 255, 0.16); }
+    30%  { transform: scale(1.55); color: rgba(255, 255, 255, 0.9); }
+    100% { transform: scale(1); color: rgba(255, 255, 255, 0.16); }
+}
+
+.footer-tetris-score__value.is-bumped {
+    animation: scorePop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .footer-tetris-score__value.is-bumped {
+        animation: none;
+    }
+}
+
+@media (max-width: 900px) {
+    .footer-top {
+        grid-template-columns: 1fr;
+    }
+
+    .footer-tetris {
+        display: none;
+    }
+}
+
+.footer-nav-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.footer-nav-links li a {
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 800;
+    font-size: 1.4rem;
+    letter-spacing: -0.025em;
+    text-transform: lowercase;
+    color: rgba(255, 255, 255, 0.42);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.footer-nav-links li a:hover {
+    color: #fff;
+}
+
+.footer-clocks {
+    display: flex;
+    gap: 2.5rem;
+    flex-wrap: wrap;
+}
+
+.footer-clock {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin: 0;
+    font-family: 'Saans', system-ui, sans-serif;
+}
+
+.footer-clock-city {
+    font-size: 0.95rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.22);
+}
+
+.footer-clock-time {
+    font-size: 1.2rem;
+    letter-spacing: 0.06em;
+    color: rgba(255, 255, 255, 0.4);
+    font-variant-numeric: tabular-nums;
 }
 
 /* ============================================================
@@ -1113,10 +1457,15 @@ body {
         aspect-ratio: 16 / 9;
     }
 
-    .about-body,
+    .about-intro,
     .contact-body {
         grid-template-columns: 1fr;
         gap: 5vh;
+    }
+
+    /* fixed backgrounds jump/stretch on mobile Safari */
+    .about-section {
+        background-attachment: scroll;
     }
 
     .footer-top {
@@ -1135,7 +1484,7 @@ body {
     }
 
     .about-manifesto {
-        font-size: clamp(2.25rem, 9vw, 3.5rem);
+        font-size: clamp(4rem, 17vw, 7rem);
     }
 
     .contact-headline {
@@ -1169,6 +1518,13 @@ body {
     background: rgba(0, 0, 0, 0.65);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
+}
+
+/* About page — keep the header transparent on scroll (no grey bar) */
+.about-page .site-header.has-scrolled {
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
 }
 
 .site-header.menu-open {
@@ -1305,7 +1661,7 @@ body {
 
 .header-nav ul li a {
     font-family: 'Saans', system-ui, sans-serif;
-    font-weight: 800;
+    font-weight: 300;
     font-size: clamp(0.7rem, 1vw, 0.95rem);
     letter-spacing: -0.02em;
     text-transform: lowercase;
@@ -1344,6 +1700,11 @@ body {
 .inner-page .about-section,
 .inner-page .contact-section {
     padding-top: calc(80px + 7vh);
+}
+
+/* about clears the header on its inner black layer instead (see .about-mask) */
+.inner-page .about-section {
+    padding-top: 0;
 }
 
 /* On small screens: nav becomes a fixed dropdown below the header */
@@ -1617,9 +1978,8 @@ body {
         animation: pageReveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both;
     }
 
-    .inner-page .site-footer {
-        animation: pageReveal 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.44s both;
-    }
+    /* .site-footer deliberately has no reveal — a lingering transform would
+       make it a stacking context and trap the z-index:-1 Tetris board. */
 }
 
 /* ─── 3D Brands Scene ──────────────────────────────────────────────────────── */

@@ -163,6 +163,38 @@
 
     const logoVw = getLogoWidthVw();
 
+    // ===== Freeze "thecode" at the midpoint between the video's end and the
+    // subtitle's start. The phrase is normally fixed at bottom:10vh of the
+    // viewport; once the hero animation is complete we translate it so its
+    // center sits at that midpoint document Y, then let it scroll with the page.
+    // Done FIRST — before the square block below reads #phraseOGap's rect — so the
+    // square targets the slot at this frame's phrase position, not last frame's.
+    // A stale read here is what made the word and the square drift apart. =====
+    const phraseEl = document.getElementById('phrase');
+    const subtitleEl = document.querySelector('.hero-subtitle');
+    let phraseAnchorTyPx = 0;
+    if (phraseEl && subtitleEl) {
+      const scrollY = window.scrollY;
+      const winH = window.innerHeight;
+      const heroBottomDocY = hero.getBoundingClientRect().bottom + scrollY;
+      const subtitleTopDocY = subtitleEl.getBoundingClientRect().top + scrollY;
+      const midpointDocY = (heroBottomDocY + subtitleTopDocY) / 2;
+
+      const phraseH = phraseEl.offsetHeight;
+      const phraseFixedTopPx = winH - winH * 0.10 - phraseH;        // bottom:10vh top edge
+      const phraseCurrentDocY = scrollY + phraseFixedTopPx;
+      const phraseTargetTopDocY = midpointDocY - phraseH / 2;       // center on midpoint
+      const fullAnchorTy = phraseTargetTopDocY - phraseCurrentDocY;
+
+      // Transition zone right after the hero scroll completes (50vh of scroll)
+      const heroEndScroll = hero.offsetHeight - winH;
+      const transitionZone = winH * 0.5;
+      const overshoot = scrollY - heroEndScroll;
+      const tProg = clamp(overshoot / transitionZone, 0, 1);
+      phraseAnchorTyPx = lerp(0, fullAnchorTy, easeInOut(tProg));
+    }
+    root.style.setProperty('--phrase-anchor-ty', phraseAnchorTyPx.toFixed(2) + 'px');
+
     // ===== Compute mask scale based on phase =====
     let currentScale;
     if (p <= A_END) {
@@ -385,35 +417,6 @@
     root.style.setProperty('--phrase-static-roll-min-w', phraseStaticRollMinW.toFixed(3) + 'em');
     root.style.setProperty('--phrase-static-gap-w', phraseStaticGapW.toFixed(3) + 'em');
     root.style.setProperty('--phrase-rolling-h', phraseRollingH.toFixed(3) + 'em');
-
-    // ===== Freeze "thecode" at the midpoint between the video's end and the
-    // subtitle's start. The phrase is normally fixed at bottom:10vh of the
-    // viewport; once the hero animation is complete we translate it so its
-    // center sits at that midpoint document Y, then let it scroll with the page. =====
-    const phraseEl = document.getElementById('phrase');
-    const subtitleEl = document.querySelector('.hero-subtitle');
-    let phraseAnchorTyPx = 0;
-    if (phraseEl && subtitleEl) {
-      const scrollY = window.scrollY;
-      const winH = window.innerHeight;
-      const heroBottomDocY = hero.getBoundingClientRect().bottom + scrollY;
-      const subtitleTopDocY = subtitleEl.getBoundingClientRect().top + scrollY;
-      const midpointDocY = (heroBottomDocY + subtitleTopDocY) / 2;
-
-      const phraseH = phraseEl.offsetHeight;
-      const phraseFixedTopPx = winH - winH * 0.10 - phraseH;        // bottom:10vh top edge
-      const phraseCurrentDocY = scrollY + phraseFixedTopPx;
-      const phraseTargetTopDocY = midpointDocY - phraseH / 2;       // center on midpoint
-      const fullAnchorTy = phraseTargetTopDocY - phraseCurrentDocY;
-
-      // Transition zone right after the hero scroll completes (50vh of scroll)
-      const heroEndScroll = hero.offsetHeight - winH;
-      const transitionZone = winH * 0.5;
-      const overshoot = scrollY - heroEndScroll;
-      const tProg = clamp(overshoot / transitionZone, 0, 1);
-      phraseAnchorTyPx = lerp(0, fullAnchorTy, easeInOut(tProg));
-    }
-    root.style.setProperty('--phrase-anchor-ty', phraseAnchorTyPx.toFixed(2) + 'px');
   }
 
   function onScroll() {
