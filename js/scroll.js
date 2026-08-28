@@ -1,10 +1,15 @@
 (function () {
   const hero = document.getElementById('hero');
   const root = document.documentElement;
+  const stickyWrap = hero ? hero.querySelector('.sticky-wrap') : null;
   const textVideo = document.getElementById('textVideo');
   const bgVideo = document.getElementById('bgVideo');
   const squareVideo = document.getElementById('squareVideo');
   if (!hero) return;
+
+  // Force the browser to start downloading the video immediately, regardless of
+  // preload heuristics. All three share the same URL so only one network request fires.
+  [textVideo, squareVideo, bgVideo].forEach(v => { if (v) v.load(); });
 
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -49,41 +54,102 @@
   }
 
   // ---- Video bootstrap & sync ----
-  // textVideo: autoplay attr, downloads + plays immediately
-  // squareVideo: lazy — start as soon as user begins to interact (or shortly after load)
-  // bgVideo: starts only when text mask is about to fade (saves the 27MB until needed)
-  let squareVideoStarted = false;
-  let bgVideoStarted = false;
+  // textVideo is the single decode source. squareVideo and bgVideo consume its
+  // captureStream() so the browser only decodes the file once — no decoder-budget
+  // stalls and perfect sync with zero drift. Safari fallback plays separately.
+  let allVideosStarted = false;
+  let usingCaptureStream = false;
+  let scrollHintTimeout = null;
 
-  function startSquareVideoIfNeeded() {
-    if (squareVideoStarted || !squareVideo) return;
-    squareVideoStarted = true;
+  function startAllVideosIfNeeded() {
+    if (allVideosStarted) return;
+    allVideosStarted = true;
     try {
-      if (textVideo) squareVideo.currentTime = textVideo.currentTime;
-      squareVideo.play().catch(() => {});
-    } catch (e) { /* ignore */ }
+      textVideo.currentTime = 0;
+      textVideo.play().catch(() => {});
+
+      if (typeof textVideo.captureStream === 'function') {
+        usingCaptureStream = true;
+        const stream = textVideo.captureStream();
+        [squareVideo, bgVideo].forEach(v => {
+          if (!v) return;
+          v.srcObject = stream;
+          v.play().catch(() => {});
+        });
+      } else {
+        // Safari: play each independently and keep them synced manually
+        [squareVideo, bgVideo].forEach(v => {
+          if (!v) return;
+          v.currentTime = 0;
+          v.play().catch(() => {});
+        });
+      }
+    } catch (e) {}
   }
-  function startBgVideoIfNeeded() {
-    if (bgVideoStarted || !bgVideo) return;
-    bgVideoStarted = true;
-    try {
-      if (textVideo) bgVideo.currentTime = textVideo.currentTime;
-      bgVideo.play().catch(() => {});
-    } catch (e) { /* ignore */ }
+
+  function playInitialScrollHint(onComplete) {
+    if (!stickyWrap) return;
+    if (window.scrollY > 2) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    stickyWrap.classList.add('scroll-hint-active');
+    stickyWrap.addEventListener('animationend', function handleHintEnd() {
+      stickyWrap.classList.remove('scroll-hint-active');
+      stickyWrap.removeEventListener('animationend', handleHintEnd);
+      if (typeof onComplete === 'function') onComplete();
+    });
   }
-  function syncSquareVideo() {
-    if (!squareVideoStarted || !squareVideo || !textVideo) return;
-    try { squareVideo.currentTime = textVideo.currentTime; } catch (e) {}
-  }
-  // Kick off square video shortly after first paint (gives critical render priority)
-  if (squareVideo) {
-    if ('requestIdleCallback' in window) {
-      requestIdleCallback(startSquareVideoIfNeeded, { timeout: 600 });
-    } else {
-      setTimeout(startSquareVideoIfNeeded, 400);
+
+  function clearScrollHintLoop() {
+    if (scrollHintTimeout) {
+      clearTimeout(scrollHintTimeout);
+      scrollHintTimeout = null;
     }
-    setInterval(syncSquareVideo, 5000);
+    if (stickyWrap) stickyWrap.classList.remove('scroll-hint-active');
   }
+
+  function scheduleScrollHintBurst(delayMs) {
+    clearScrollHintLoop();
+    scrollHintTimeout = window.setTimeout(function runBurst() {
+      if (!stickyWrap) return;
+      if (window.scrollY > 2) {
+        clearScrollHintLoop();
+        return;
+      }
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      playInitialScrollHint(function queueNextCycle() {
+        scrollHintTimeout = window.setTimeout(function nextCycle() {
+          scheduleScrollHintBurst(0);
+        }, 10000);
+      });
+    }, delayMs);
+  }
+
+  function restartScrollHintLoop() {
+    if (!stickyWrap) return;
+    if (window.scrollY > 2) {
+      clearScrollHintLoop();
+      return;
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    scheduleScrollHintBurst(5000);
+  }
+
+  // Only needed for the Safari fallback path
+  function syncAllVideos() {
+    if (!allVideosStarted || usingCaptureStream || !textVideo) return;
+    const t = textVideo.currentTime;
+    [squareVideo, bgVideo].forEach(v => {
+      if (!v) return;
+      try {
+        if (v.paused) v.play().catch(() => {});
+        if (Math.abs(v.currentTime - t) > 0.5) v.currentTime = t;
+      } catch (e) {}
+    });
+  }
+  setInterval(syncAllVideos, 1000);
 
   let ticking = false;
 
@@ -96,6 +162,38 @@
     const p = scrollable > 0 ? scrolled / scrollable : 0;
 
     const logoVw = getLogoWidthVw();
+
+    // ===== Freeze "thecode" at the midpoint between the video's end and the
+    // subtitle's start. The phrase is normally fixed at bottom:10vh of the
+    // viewport; once the hero animation is complete we translate it so its
+    // center sits at that midpoint document Y, then let it scroll with the page.
+    // Done FIRST — before the square block below reads #phraseOGap's rect — so the
+    // square targets the slot at this frame's phrase position, not last frame's.
+    // A stale read here is what made the word and the square drift apart. =====
+    const phraseEl = document.getElementById('phrase');
+    const subtitleEl = document.querySelector('.hero-subtitle');
+    let phraseAnchorTyPx = 0;
+    if (phraseEl && subtitleEl) {
+      const scrollY = window.scrollY;
+      const winH = window.innerHeight;
+      const heroBottomDocY = hero.getBoundingClientRect().bottom + scrollY;
+      const subtitleTopDocY = subtitleEl.getBoundingClientRect().top + scrollY;
+      const midpointDocY = (heroBottomDocY + subtitleTopDocY) / 2;
+
+      const phraseH = phraseEl.offsetHeight;
+      const phraseFixedTopPx = winH - winH * 0.10 - phraseH;        // bottom:10vh top edge
+      const phraseCurrentDocY = scrollY + phraseFixedTopPx;
+      const phraseTargetTopDocY = midpointDocY - phraseH / 2;       // center on midpoint
+      const fullAnchorTy = phraseTargetTopDocY - phraseCurrentDocY;
+
+      // Transition zone right after the hero scroll completes (50vh of scroll)
+      const heroEndScroll = hero.offsetHeight - winH;
+      const transitionZone = winH * 0.5;
+      const overshoot = scrollY - heroEndScroll;
+      const tProg = clamp(overshoot / transitionZone, 0, 1);
+      phraseAnchorTyPx = lerp(0, fullAnchorTy, easeInOut(tProg));
+    }
+    root.style.setProperty('--phrase-anchor-ty', phraseAnchorTyPx.toFixed(2) + 'px');
 
     // ===== Compute mask scale based on phase =====
     let currentScale;
@@ -125,15 +223,11 @@
     const textLayerOpacity = ae * (1 - fadeT);
     const bgVideoOpacity = fadeT;
 
-    // ===== Menu fades in just before the square reaches its final corner =====
-    const menuOpacity = clamp((p - (SQUARE_FINAL_END - 0.03)) / 0.03, 0, 1);
+    // ===== Menu fades in as soon as the thecode text has fully disappeared =====
+    const menuOpacity = clamp((fadeT - 0.85) / 0.15, 0, 1);
 
-    // Kick off the bg-video the moment it first needs to be visible.
-    // Start ~3% of scroll early so the 27MB has buffer time to load.
-    if (maskSizeVw > FADE_START_VW - 30) startBgVideoIfNeeded();
-
-    // Start square video the moment user begins scrolling (if not already started)
-    if (p > 0) startSquareVideoIfNeeded();
+    // Start all three videos together the moment white text begins to fade
+    if (p > 0) startAllVideosIfNeeded();
 
     // ===== Square =====
     // Phase A: tracks text scale/position, white fades 1->0, video layer fades 0->1 (mirrors text)
@@ -283,6 +377,19 @@
       }
     }
 
+    // Viewport-slice for squareVideo: position the full-viewport video so it shows
+    // the same region as the background at the square's current viewport position,
+    // then counter-rotate so the content stays viewport-aligned as the square spins.
+    const sqW_px = sqW_vw * window.innerWidth / 100;
+    const sqCx_px = sqCx_vw * window.innerWidth / 100;
+    const sqCy_px = sqCy_vw * window.innerHeight / 100;
+    const sqVideoLeft = sqW_px / 2 - window.innerWidth / 2 - sqCx_px;
+    const sqVideoTop  = sqW_px / 2 - window.innerHeight / 2 - sqCy_px;
+    root.style.setProperty('--sq-video-left', sqVideoLeft.toFixed(2) + 'px');
+    root.style.setProperty('--sq-video-top',  sqVideoTop.toFixed(2)  + 'px');
+    root.style.setProperty('--sq-video-origin-x', (50 + sqCx_vw).toFixed(3) + '%');
+    root.style.setProperty('--sq-video-origin-y', (50 + sqCy_vw).toFixed(3) + '%');
+
     root.style.setProperty('--mask-size', maskSizeVw.toFixed(2) + 'vw');
     root.style.setProperty('--white-text-opacity', whiteTextOpacity.toFixed(4));
     root.style.setProperty('--white-square-opacity', whiteSqOpacity.toFixed(4));
@@ -310,35 +417,6 @@
     root.style.setProperty('--phrase-static-roll-min-w', phraseStaticRollMinW.toFixed(3) + 'em');
     root.style.setProperty('--phrase-static-gap-w', phraseStaticGapW.toFixed(3) + 'em');
     root.style.setProperty('--phrase-rolling-h', phraseRollingH.toFixed(3) + 'em');
-
-    // ===== Freeze "thecode" at the midpoint between the video's end and the
-    // subtitle's start. The phrase is normally fixed at bottom:10vh of the
-    // viewport; once the hero animation is complete we translate it so its
-    // center sits at that midpoint document Y, then let it scroll with the page. =====
-    const phraseEl = document.getElementById('phrase');
-    const subtitleEl = document.querySelector('.hero-subtitle');
-    let phraseAnchorTyPx = 0;
-    if (phraseEl && subtitleEl) {
-      const scrollY = window.scrollY;
-      const winH = window.innerHeight;
-      const heroBottomDocY = hero.getBoundingClientRect().bottom + scrollY;
-      const subtitleTopDocY = subtitleEl.getBoundingClientRect().top + scrollY;
-      const midpointDocY = (heroBottomDocY + subtitleTopDocY) / 2;
-
-      const phraseH = phraseEl.offsetHeight;
-      const phraseFixedTopPx = winH - winH * 0.10 - phraseH;        // bottom:10vh top edge
-      const phraseCurrentDocY = scrollY + phraseFixedTopPx;
-      const phraseTargetTopDocY = midpointDocY - phraseH / 2;       // center on midpoint
-      const fullAnchorTy = phraseTargetTopDocY - phraseCurrentDocY;
-
-      // Transition zone right after the hero scroll completes (50vh of scroll)
-      const heroEndScroll = hero.offsetHeight - winH;
-      const transitionZone = winH * 0.5;
-      const overshoot = scrollY - heroEndScroll;
-      const tProg = clamp(overshoot / transitionZone, 0, 1);
-      phraseAnchorTyPx = lerp(0, fullAnchorTy, easeInOut(tProg));
-    }
-    root.style.setProperty('--phrase-anchor-ty', phraseAnchorTyPx.toFixed(2) + 'px');
   }
 
   function onScroll() {
@@ -351,4 +429,5 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll, { passive: true });
   update();
+  restartScrollHintLoop();
 })();

@@ -17,6 +17,15 @@
     font-display: swap;
 }
 
+@font-face {
+    font-family: 'Saans';
+    src: url('../content/002 - Fontes/WOFF2/SaansTRIAL-Light.woff2') format('woff2'),
+         url('../content/002 - Fontes/WOFF/SaansTRIAL-Light.woff') format('woff');
+    font-weight: 300;
+    font-style: normal;
+    font-display: swap;
+}
+
 :root {
     --logo-width-vw: 50;
 
@@ -58,6 +67,45 @@ body {
     height: 100vh;
     width: 100%;
     overflow: hidden;
+    z-index: 1;
+}
+
+.scroll-hint-arrow {
+    position: absolute;
+    top: calc(100vh - 42px);
+    left: 50%;
+    /* transform: translateX(-50%) translateY(10px); */
+    z-index: 0;
+    pointer-events: none;
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.35rem, 2vw, 1.9rem);
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.82);
+    text-shadow: 0 0 18px rgba(255, 255, 255, 0.22);
+    opacity: 80;
+}
+
+@keyframes scrollHintNudge {
+    0% {
+        transform: translateY(0);
+    }
+    10% {
+        transform: translateY(-5vh);
+    }
+    30% {
+        transform: translateY(0);
+    }
+    40% {
+        transform: translateY(-4vh);
+    }
+    100% {
+        transform: translateY(0);
+    }
+}
+
+.sticky-wrap.scroll-hint-active {
+    animation: scrollHintNudge 3s cubic-bezier(0.22, 1, 0.36, 1) 0.35s 1 both;
 }
 
 .bg-canvas {
@@ -108,7 +156,7 @@ body {
     object-fit: cover;
 }
 
-/* white "thecode" with difference blend against the fluid behind — original "negative" effect */
+/* white "thecode" with difference blend against the fluid behind */
 .text-white-layer {
     position: absolute;
     inset: 0;
@@ -157,13 +205,15 @@ body {
 
 .square-layer .masked-video {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    width: 100vw;
+    height: 100vh;
     object-fit: cover;
+    left: var(--sq-video-left, 0px);
+    top: var(--sq-video-top, 0px);
+    transform: rotate(calc(-1 * var(--square-rotate)));
+    transform-origin: var(--sq-video-origin-x, 50%) var(--sq-video-origin-y, 50%);
 }
 
-/* white square overlay with difference blend (matches text-white-layer behavior) */
 .square-white-layer {
     position: fixed;
     top: 50%;
@@ -196,24 +246,25 @@ body {
 .after-hero {
     position: relative;
     z-index: 0;
-    min-height: 100vh;
     background: #000;
-    padding: 18vh 6vw 22vh;
+    padding: 11vh 6vw 6vh;
     box-sizing: border-box;
     display: flex;
-    align-items: center;
-    justify-content: center;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6.5vh;
 }
 
 .hero-subtitle {
-    max-width: 60ch;
+    max-width: 52ch;
     color: #ffffff;
     font-family: 'Saans', system-ui, -apple-system, sans-serif;
     font-weight: 400;
-    font-size: clamp(1.125rem, 1.6vw, 1.75rem);
+    font-size: clamp(1.2rem, 1.8vw, 1.85rem);
     line-height: 1.45;
     letter-spacing: -0.005em;
     text-align: left;
+    margin-top: 7.5em;
 }
 
 .hero-subtitle p {
@@ -224,92 +275,58 @@ body {
     margin-top: 1.4em;
 }
 
-/* ===== Top-left hamburger menu (reveals as square reaches its corner) ===== */
-.menu {
-    position: fixed;
-    top: 32px;
-    left: 32px;
-    z-index: 12;
-    opacity: var(--menu-opacity, 0);
-    color: #ffffff;
-    font-family: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
-    font-weight: 800;
-    text-transform: lowercase;
-    letter-spacing: -0.02em;
-    font-size: 1.35rem;
-    line-height: 1.5;
-    transition: opacity 0.35s ease;
-    filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.55));
-}
-
-.menu-toggle {
+.home-cta-group {
     display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    width: 44px;
-    height: 30px;
-    cursor: pointer;
-    padding: 0;
-    background: none;
-    border: none;
+    flex-wrap: wrap;
+    gap: 0.9rem;
 }
 
-.menu-line {
-    display: block;
-    width: 100%;
-    height: 4px;
-    background: #ffffff;
-    transition: width 0.3s ease, transform 0.3s ease;
-}
-
-.menu:hover .menu-line:nth-child(1) { width: 60%; }
-.menu:hover .menu-line:nth-child(3) { width: 80%; }
-
-.menu-list {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    margin: 16px 0 0 0;
-    padding: 0;
-    list-style: none;
-    opacity: 0;
-    transform: translateY(-6px);
-    transition: opacity 0.25s ease 0.05s, transform 0.25s ease 0.05s;
-    pointer-events: none;
-}
-
-/* Invisible hit-area bridging the gap between the toggle and the list,
-   so the menu stays open while the cursor crosses the gap. */
-.menu-list::before {
-    content: '';
-    position: absolute;
-    top: -20px;
-    left: -8px;
-    right: -8px;
-    height: 24px;
-}
-
-.menu:hover .menu-list {
-    opacity: 1;
-    transform: translateY(0);
-    pointer-events: auto;
-}
-
-.menu-list li {
-    margin: 1px 0;
-}
-
-.menu-list a {
-    display: inline-block;
-    color: inherit;
+.home-cta-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.4rem, 2vw, 1.9rem);
+    letter-spacing: -0.02em;
+    text-transform: lowercase;
+    color: rgba(255, 255, 255, 0.65);
     text-decoration: none;
-    padding: 1px 2px 1px 0;
-    transition: opacity 0.2s ease;
+    padding: 0.7em 1.4em;
+    line-height: 1;
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    border-radius: 100px;
+    white-space: nowrap;
+    transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
 }
 
-.menu-list a:hover { opacity: 0.55; }
+.home-cta-link:hover {
+    color: #000;
+    background: #fff;
+    border-color: #fff;
+}
 
-/* ===== Rolling phrase ("we code / places → ideas") ===== */
+.after-hero-wordmark {
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 800;
+    font-size: clamp(5rem, 14vw, 13rem);
+    letter-spacing: -0.04em;
+    color: #fff;
+    line-height: 0.88;
+    margin: 0;
+    align-self: flex-start;
+}
+
+/* ===== Home page header — same format as inner pages, reveals on scroll ===== */
+/* Layout and pill styles come from .site-header and .header-nav rules below.
+   This class only adds the scroll-driven opacity. */
+.menu {
+    opacity: var(--menu-opacity, 0);
+    transition: opacity 0.35s ease;
+}
+
+
+/* ===== Rolling phrase ===== */
 .phrase {
     position: fixed;
     bottom: 10vh;
@@ -325,9 +342,6 @@ body {
     line-height: 1.02;
     letter-spacing: -0.04em;
     mix-blend-mode: difference;
-    /* After the hero ends, JS sets this to translate the phrase to the
-       midpoint between the video's end and the subtitle's start, then
-       lets it scroll with the page (anchored to that document position). */
     transform: translateY(var(--phrase-anchor-ty, 0px));
     will-change: transform;
 }
@@ -341,7 +355,7 @@ body {
 
 .phrase-line {
     display: block;
-    font-size: clamp(3.75rem, 10.5vw, 12.5rem);
+    font-size: clamp(4.5rem, 12vw, 15rem);
 }
 
 .phrase-rolling {
@@ -350,8 +364,6 @@ body {
     overflow: hidden;
 }
 
-/* In-flow ghost that expands the rolling line's max-content so the widest word
-   ("memories") fits without wrapping/clipping. */
 .phrase-rolling-ghost {
     display: inline-block;
     visibility: hidden;
@@ -382,38 +394,30 @@ body {
     opacity: var(--w3-op, 0);
 }
 
-/* ===== Static-line "we" → "the" swap, in flow with the gap + "code" =====
-   No overflow:hidden and no explicit height — those force the inline-block's
-   baseline to its bottom margin edge, which misaligns "we" vs "code" and
-   bloats the line height. Letting it size naturally keeps everything on the
-   same baseline as the surrounding text. */
 .phrase-static-roll {
     display: inline-block;
     position: relative;
     vertical-align: baseline;
-    /* Default 0 → slot width follows sw1's natural "we" width.
-       At the end transition this grows to fit "the". */
     min-width: var(--phrase-static-roll-min-w, 0);
 }
 
 .phrase-static-roll .sw1 {
-    display: inline-block;             /* in flow: defines natural slot width */
+    display: inline-block;
     transform: translateY(var(--sw1-ty, 0%));
     opacity: var(--sw1-op, 1);
     will-change: transform, opacity;
 }
 
 .phrase-static-roll .sw2 {
-    position: absolute;                /* out of flow: doesn't widen slot */
+    position: absolute;
     left: 0;
-    top: 0;                            /* baseline-aligned with sw1 (same font) */
+    top: 0;
     white-space: nowrap;
     transform: translateY(var(--sw2-ty, 110%));
     opacity: var(--sw2-op, 0);
     will-change: transform, opacity;
 }
 
-/* Word gap — natural space width during the phrase, closes to 0 to form "thecode" */
 .phrase-static-gap {
     display: inline-block;
     width: var(--phrase-static-gap-w, 0.27em);
@@ -423,8 +427,6 @@ body {
     display: inline-block;
 }
 
-/* The "o" slot sizes to its natural "o" letter so the square ends up exactly
-   where the "o" would be — same widths and gaps as the surrounding letters. */
 .phrase-o-slot {
     display: inline-block;
     position: relative;
@@ -440,4 +442,1588 @@ body {
     :root {
         --logo-width-vw: 80;
     }
+}
+
+/* ============================================================
+   WORK SECTIONS
+   ============================================================ */
+
+.work-section {
+    position: relative;
+    z-index: 0;
+    background: #000;
+    padding: 10vh 6vw 12vh;
+    box-sizing: border-box;
+}
+
+.work-section + .work-section {
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.section-header {
+    margin-bottom: clamp(2.5rem, 5vh, 5rem);
+}
+
+.section-eyebrow {
+    display: block;
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 400;
+    font-size: 0.8rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.3);
+    margin-bottom: 0.6em;
+}
+
+.section-title {
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 800;
+    font-size: clamp(3.5rem, 9vw, 9rem);
+    letter-spacing: -0.04em;
+    text-transform: lowercase;
+    color: #fff;
+    margin: 0 0 0.35em;
+    line-height: 0.95;
+}
+
+.section-intro {
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 400;
+    font-size: clamp(1.05rem, 1.5vw, 1.35rem);
+    color: rgba(255, 255, 255, 0.45);
+    max-width: 54ch;
+    line-height: 1.65;
+    margin: 0;
+    letter-spacing: -0.005em;
+}
+
+/* ============================================================
+   PROJECT GRID & CARDS
+   ============================================================ */
+
+.project-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2px;
+}
+
+.project-card {
+    position: relative;
+    background: #0a0a0a;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.project-card--wide {
+    grid-column: 1 / -1;
+}
+
+.card-media {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    background: #111;
+}
+
+.project-card--wide .card-media {
+    aspect-ratio: 21 / 9;
+}
+
+.card-media img,
+.card-media video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.75s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    will-change: transform;
+}
+
+.project-card:hover .card-media img,
+.project-card:hover .card-media video {
+    transform: scale(1.04);
+}
+
+.brands-projects {
+    padding: 0 6vw 12vh;
+}
+
+/* Project name — always visible over the media */
+.card-title-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: clamp(0.9rem, 1.8vw, 1.8rem) clamp(0.9rem, 1.5vw, 1.5rem);
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.3rem, 2.8vw, 3rem);
+    letter-spacing: -0.04em;
+    text-transform: lowercase;
+    color: #fff;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.75) 0%, transparent 100%);
+    z-index: 2;
+    pointer-events: none;
+    line-height: 1.1;
+    transition: opacity 0.3s ease;
+}
+
+.project-card:hover .card-title-overlay {
+    opacity: 0;
+}
+
+.card-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 60%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    display: flex;
+    align-items: flex-end;
+    padding: clamp(1rem, 2vw, 1.75rem);
+    pointer-events: none;
+    z-index: 3;
+}
+
+.project-card:hover .card-overlay {
+    opacity: 1;
+}
+
+.card-excerpt {
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 400;
+    font-size: clamp(0.88rem, 1.1vw, 1.05rem);
+    color: rgba(255, 255, 255, 0.85);
+    margin: 0;
+    line-height: 1.55;
+    letter-spacing: -0.005em;
+    transform: translateY(7px);
+    transition: transform 0.4s ease;
+    max-width: 56ch;
+}
+
+.project-card:hover .card-excerpt {
+    transform: translateY(0);
+}
+
+.card-info {
+    padding: clamp(0.85rem, 1.4vw, 1.3rem) clamp(0.85rem, 1.4vw, 1.3rem) clamp(1.2rem, 2vw, 1.9rem);
+}
+
+.card-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.2em;
+}
+
+.card-title {
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.15rem, 2vw, 1.8rem);
+    letter-spacing: -0.035em;
+    text-transform: lowercase;
+    color: #fff;
+    margin: 0;
+    line-height: 1.1;
+}
+
+.card-year {
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 400;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.22);
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+}
+
+.card-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 0.15em;
+}
+
+.card-subtitle {
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 400;
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.35);
+    margin: 0;
+    letter-spacing: -0.01em;
+}
+
+.card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3em;
+    margin-left: auto;
+}
+
+.tag {
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 400;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.2);
+    padding: 0.18em 0.5em;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* ============================================================
+   FESTIVAL CARDS
+   ============================================================ */
+
+.festivals-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2px;
+}
+
+.festival-card {
+    position: relative;
+    background: #0a0a0a;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.festival-card .card-media {
+    aspect-ratio: 4 / 3;
+}
+
+.festival-card .card-media img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.75s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    will-change: transform;
+}
+
+.festival-card:hover .card-media img {
+    transform: scale(1.04);
+}
+
+.festival-card .card-title-overlay {
+    font-size: clamp(1.6rem, 3.5vw, 3.5rem);
+}
+
+.festival-card .card-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.1) 62%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    display: flex;
+    align-items: flex-end;
+    padding: clamp(1rem, 2vw, 1.75rem);
+    pointer-events: none;
+    z-index: 3;
+}
+
+.festival-card:hover .card-overlay {
+    opacity: 1;
+}
+
+.festival-tagline {
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 400;
+    font-size: clamp(0.88rem, 1.1vw, 1.05rem);
+    color: rgba(255, 255, 255, 0.88);
+    margin: 0;
+    line-height: 1.5;
+    font-style: italic;
+    transform: translateY(7px);
+    transition: transform 0.4s ease;
+}
+
+.festival-card:hover .festival-tagline {
+    transform: translateY(0);
+}
+
+.festival-card .card-info {
+    padding: clamp(0.9rem, 1.5vw, 1.4rem) clamp(0.9rem, 1.5vw, 1.4rem) clamp(1.5rem, 2.5vw, 2.5rem);
+}
+
+.festival-card .card-title {
+    font-size: clamp(1.6rem, 3.5vw, 3.2rem);
+}
+
+.festival-role {
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 400;
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.32);
+    margin: 0.5em 0 0;
+    letter-spacing: -0.01em;
+    line-height: 1.55;
+}
+
+/* ============================================================
+   ABOUT SECTION
+   ============================================================ */
+
+.about-section {
+    position: relative;
+    z-index: 0;
+    overflow: hidden;
+    background-color: #000;
+    background-image: url("../content/hero01.jpg");
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    padding: 0;
+    box-sizing: border-box;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* One solid black slab — heading + body together — that slides up into place
+   on scroll (js/about.js) as a single contiguous element. */
+/* Fixed image shows through here — the lead-in band before the black slab. */
+.about-lead {
+    height: 58vh;
+}
+
+/* No stacking context here (no z-index) — the heading's blend must reach
+   past the slab to the section's fixed image. */
+.about-slab {
+    position: relative;
+}
+
+/* No black band. Layer 1 only reserves the space now — its text is hidden and
+   the inverted-contrast cut-out is done entirely by layer 2 below. */
+.about-heading {
+    background: transparent;
+    overflow: hidden;
+    padding: calc(80px + 2vh) 6vw 6vh;
+    box-sizing: border-box;
+}
+
+.about-heading:not(.about-heading--invert) .about-manifesto {
+    color: transparent;
+}
+
+/* Layer 2 — the same text with no fill: `difference` against the section's
+   fixed image showing through renders each letter as the opposite colour of
+   the pixels behind it, with no black band around the words. */
+.about-heading--invert {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background: none;
+    mix-blend-mode: difference;
+    pointer-events: none;
+}
+
+.about-manifesto {
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 800;
+    font-size: clamp(5.5rem, 12vw, 13rem);
+    letter-spacing: -0.04em;
+    text-transform: lowercase;
+    line-height: 1.0;
+    margin: 0;
+    color: #fff;
+}
+
+/* Each line rides in from an opposite edge as the section scrolls through
+   (js/about.js drives --am-line1-x / --am-line2-x from -/+ travel to 0). */
+.am-line {
+    display: block;
+}
+
+.am-line--1 {
+    transform: translateX(var(--am-line1-x, 0px));
+}
+
+.am-line--2 {
+    transform: translateX(var(--am-line2-x, 0px));
+}
+
+/* Body zone: opaque black, so the description + services copy always sits on
+   black, never on the image. Stacks vertically: intro row (text + photos)
+   first, then the services list full width below. */
+.about-body {
+    display: flex;
+    flex-direction: column;
+    row-gap: 4vh;
+    background: #000;
+    padding: 7vh 6vw 16vh;
+    box-sizing: border-box;
+}
+
+/* Description on the left, the two photos stacked on the right. */
+.about-intro {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6vw;
+    align-items: start;
+}
+
+/* Loose collage — two smaller prints tilted opposite ways, slightly overlapped. */
+.about-media {
+    display: flex;
+    flex-direction: column;
+    padding: 3vh 0;
+}
+
+.about-media img {
+    display: block;
+    width: 80%;
+    height: auto;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+}
+
+.about-media img:first-child {
+    --rest-rot: -3deg;
+    align-self: flex-start;
+    transform: rotate(var(--rest-rot));
+    position: relative;
+    z-index: 2;
+}
+
+.about-media img:last-child {
+    --rest-rot: 3.5deg;
+    align-self: flex-end;
+    transform: rotate(var(--rest-rot));
+    margin-top: -9%;
+    position: relative;
+    z-index: 1;
+}
+
+/* Each print slides up and untilts into its resting angle as it scrolls in —
+   js/about.js adds .reveal-tilt (start state) then .is-visible (rest). */
+@media (prefers-reduced-motion: no-preference) {
+    .about-media img.reveal-tilt {
+        transition: opacity 0.8s ease, transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .about-media img.reveal-tilt:not(.is-visible) {
+        opacity: 0;
+        transform: translateY(64px) rotate(calc(var(--rest-rot) * 3.2));
+    }
+
+    .about-media img.reveal-tilt.is-visible {
+        opacity: 1;
+        transform: translateY(0) rotate(var(--rest-rot));
+    }
+}
+
+.about-description {
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 400;
+    font-size: clamp(1.05rem, 1.5vw, 1.35rem);
+    color: #fff;
+    line-height: 1.65;
+    letter-spacing: -0.01em;
+}
+
+.about-description p {
+    margin: 0;
+}
+
+/* Each paragraph slides up into place as it scrolls in — js/about.js adds
+   .reveal-item (start: shifted down + transparent) then .is-visible (rest).
+   A touch more travel + a longer ease so the slide is clearly visible. */
+@media (prefers-reduced-motion: no-preference) {
+    .about-description p.reveal-item:not(.is-visible) {
+        opacity: 0;
+        transform: translateY(46px);
+    }
+
+    .about-description p.reveal-item {
+        transition: opacity 0.7s ease, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+}
+
+.about-description p + p {
+    margin-top: 0.9em;
+}
+
+/* Full-width row under the intro. */
+.about-services {
+    padding-top: 4vh;
+}
+
+.about-services h4 {
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 400;
+    font-size: 0.92rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.25);
+    margin: 0 0 1.4rem;
+}
+
+/* The services read as one continuous scrolling line — outlined uppercase
+   Saans Heavy, each phrase parted by the square mark. Full-bleed: breaks out
+   of the body's 6vw side padding. */
+.services-ticker {
+    margin: 2.5vh -6vw 0;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+}
+
+.services-ticker__track {
+    display: flex;
+    align-items: center;
+    width: max-content;
+}
+
+/* The track holds the phrase sequence twice; -50% lands exactly one copy
+   over, so the loop is seamless. */
+@keyframes servicesTicker {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .services-ticker__track {
+        animation: servicesTicker 72s linear infinite;
+    }
+}
+
+.services-ticker__phrase {
+    flex: none;
+    padding: 0 2.5vw;
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 800;
+    font-size: clamp(2.4rem, 6.5vw, 5.5rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.6);
+}
+
+.services-ticker__mark {
+    flex: none;
+    width: clamp(1.4rem, 2.6vw, 2.4rem);
+    height: auto;
+    opacity: 0.8;
+}
+
+.about-team-placeholder {
+    margin-top: 4vh;
+    padding-top: 4vh;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.placeholder-label {
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 400;
+    font-size: 0.78rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.15);
+    display: block;
+}
+
+/* ============================================================
+   CONTACT SECTION
+   ============================================================ */
+
+.contact-section {
+    position: relative;
+    z-index: 0;
+    background: #000;
+    padding: 14vh 6vw 16vh;
+    box-sizing: border-box;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.contact-headline {
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 800;
+    font-size: clamp(3.5rem, 9vw, 9rem);
+    letter-spacing: -0.04em;
+    text-transform: lowercase;
+    color: #fff;
+    line-height: 0.95;
+    margin: 0 0 6vh;
+    max-width: 16ch;
+}
+
+.contact-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6vw;
+    align-items: start;
+}
+
+.contact-info p {
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 400;
+    font-size: clamp(1.05rem, 1.5vw, 1.35rem);
+    color: rgba(255, 255, 255, 0.5);
+    line-height: 1.65;
+    margin: 0 0 2.5rem;
+    max-width: 44ch;
+    letter-spacing: -0.01em;
+}
+
+.contact-email {
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.4rem, 2.5vw, 2.4rem);
+    letter-spacing: -0.03em;
+    text-transform: lowercase;
+    color: #fff;
+    text-decoration: none;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+    padding-bottom: 0.12em;
+    transition: border-color 0.25s ease;
+    margin-bottom: 3rem;
+    display: block;
+}
+
+.contact-email:hover {
+    border-color: #fff;
+}
+
+.contact-locations {
+    margin-top: 2.5rem;
+}
+
+.contact-locations h4,
+.contact-social h4 {
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 400;
+    font-size: 0.78rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.22);
+    margin: 0 0 0.9rem;
+}
+
+.contact-locations p {
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 400;
+    font-size: 1rem;
+    color: rgba(255, 255, 255, 0.38);
+    margin: 0;
+    line-height: 1.8;
+    letter-spacing: -0.01em;
+}
+
+.social-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.social-link {
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.25rem, 2.2vw, 1.85rem);
+    letter-spacing: -0.03em;
+    text-transform: lowercase;
+    color: rgba(255, 255, 255, 0.4);
+    text-decoration: none;
+    transition: color 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+}
+
+.social-link:hover {
+    color: #fff;
+}
+
+.social-link::after {
+    content: '↗';
+    font-size: 0.65em;
+    opacity: 0.45;
+}
+
+/* ============================================================
+   SITE FOOTER
+   ============================================================ */
+
+/* The Tetris board + light-leak live at z-index:-1 in the root stacking
+   context. body's own solid black would paint over anything negative, so let
+   it fall back to html's black instead. */
+body {
+    background: transparent;
+}
+
+/* Site footer — shared across every page. The light-leak sits on a layer
+   BEHIND the footer content and behind the Tetris canvas (which runs up behind
+   the page above). No divider line between the block above and the footer. */
+.site-footer {
+    position: relative;
+    background: transparent;
+    border-top: none;
+    padding: 3vh 6vw 3vh;
+    box-sizing: border-box;
+    /* Drop the page-load reveal: its lingering transform would make the footer
+       a stacking context and trap the z-index:-1 board inside it. !important
+       overrides the reduced-motion media rule further down the sheet. */
+    animation: none !important;
+    transform: none !important;
+}
+
+.site-footer::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+        linear-gradient(rgba(0, 0, 0, 0.74), rgba(0, 0, 0, 0.74)),
+        url("../content/about-footer-bg.jpg");
+    background-size: cover;
+    background-position: 75% center;
+    background-repeat: no-repeat;
+}
+
+/* Two columns: brand + site index on the left, the open Tetris field on the right. */
+.footer-top {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 4vw;
+    padding-bottom: 0;
+    align-items: stretch;
+}
+
+.footer-logo {
+    display: block;
+    margin: 0 0 0.6rem;
+    text-decoration: none;
+}
+
+.footer-logo img {
+    display: block;
+    height: 3.2rem;
+    width: auto;
+}
+
+.footer-tagline {
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 300;
+    font-size: 1.4rem;
+    color: rgba(255, 255, 255, 0.4);
+    margin: 0;
+    line-height: 1.4;
+    letter-spacing: 0.01em;
+    text-transform: lowercase;
+}
+
+.footer-col h5 {
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 400;
+    font-size: 0.85rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.22);
+    margin: 0 0 1.1rem;
+}
+
+.footer-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.footer-links li a {
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: -0.025em;
+    text-transform: lowercase;
+    color: rgba(255, 255, 255, 0.42);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.footer-links li a:hover {
+    color: #fff;
+}
+
+.footer-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 4vh;
+}
+
+.footer-copy,
+.footer-location,
+.footer-contact {
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 400;
+    font-size: 1.05rem;
+    color: rgba(255, 255, 255, 0.18);
+    margin: 0;
+    letter-spacing: 0.03em;
+}
+
+.footer-contact a {
+    color: rgba(255, 255, 255, 0.4);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.footer-contact a:hover {
+    color: #fff;
+}
+
+/* Brand + site index stack, vertically centred against the Tetris field. */
+.footer-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    align-self: center;
+    padding-bottom: 4vh;
+}
+
+/* Footer tetris — rainbow-tinted, playable, hover-steered.
+   No frame: the well spans the open footer width and pieces rest
+   directly on the footer's dividing line. */
+.footer-tetris {
+    position: relative;
+    align-self: stretch;
+    min-width: 0;
+    min-height: 260px;
+}
+
+/* The board is pinned to the bottom of the open footer column but stretches
+   far upward (JS sets top/height) so pieces fall from behind the page content
+   above and only surface inside the footer. z-index:-1 drops it behind
+   everything except the ::before light-leak. */
+.footer-tetris-board {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    bottom: 0;
+    z-index: -1;
+    display: block;
+    background: transparent;
+    pointer-events: none;
+}
+
+.footer-tetris-score {
+    position: absolute;
+    top: 0;
+    right: 0;
+    font-family: 'Saans', system-ui, sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.16);
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+}
+
+/* Quick pop on the score when a point lands. */
+.footer-tetris-score__value {
+    display: inline-block;
+}
+
+@keyframes scorePop {
+    0%   { transform: scale(1); color: rgba(255, 255, 255, 0.16); }
+    30%  { transform: scale(1.55); color: rgba(255, 255, 255, 0.9); }
+    100% { transform: scale(1); color: rgba(255, 255, 255, 0.16); }
+}
+
+.footer-tetris-score__value.is-bumped {
+    animation: scorePop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .footer-tetris-score__value.is-bumped {
+        animation: none;
+    }
+}
+
+@media (max-width: 900px) {
+    .footer-top {
+        grid-template-columns: 1fr;
+    }
+
+    .footer-tetris {
+        display: none;
+    }
+}
+
+.footer-nav-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.footer-nav-links li a {
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 800;
+    font-size: 1.4rem;
+    letter-spacing: -0.025em;
+    text-transform: lowercase;
+    color: rgba(255, 255, 255, 0.42);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.footer-nav-links li a:hover {
+    color: #fff;
+}
+
+.footer-clocks {
+    display: flex;
+    gap: 2.5rem;
+    flex-wrap: wrap;
+}
+
+.footer-clock {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin: 0;
+    font-family: 'Saans', system-ui, sans-serif;
+}
+
+.footer-clock-city {
+    font-size: 0.95rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.22);
+}
+
+.footer-clock-time {
+    font-size: 1.2rem;
+    letter-spacing: 0.06em;
+    color: rgba(255, 255, 255, 0.4);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   SCROLL REVEAL
+   ============================================================ */
+
+@media (prefers-reduced-motion: no-preference) {
+    .reveal-item {
+        opacity: 0;
+        transform: translateY(50px);
+        transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .reveal-item--wide {
+        transform: translateY(70px);
+    }
+
+    .reveal-item.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 900px) {
+    .project-grid,
+    .festivals-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .project-card--wide {
+        grid-column: auto;
+    }
+
+    .project-card--wide .card-media {
+        aspect-ratio: 16 / 9;
+    }
+
+    .festival-card .card-media {
+        aspect-ratio: 16 / 9;
+    }
+
+    .about-intro,
+    .contact-body {
+        grid-template-columns: 1fr;
+        gap: 5vh;
+    }
+
+    /* fixed backgrounds jump/stretch on mobile Safari */
+    .about-section {
+        background-attachment: scroll;
+    }
+
+    .footer-top {
+        grid-template-columns: 1fr 1fr;
+        gap: 5vw 8vw;
+    }
+
+    .footer-brand {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 600px) {
+    .section-title {
+        font-size: clamp(2.75rem, 13vw, 4.5rem);
+    }
+
+    .about-manifesto {
+        font-size: clamp(4rem, 17vw, 7rem);
+    }
+
+    .contact-headline {
+        font-size: clamp(2.5rem, 11vw, 4.5rem);
+    }
+
+    .footer-top {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ============================================================
+   SITE HEADER — inner pages nav
+   ============================================================ */
+
+.site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 80px;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    transition: background 0.35s ease;
+}
+
+.site-header.has-scrolled {
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+/* About page — keep the header transparent on scroll (no grey bar) */
+.about-page .site-header.has-scrolled {
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+.site-header.menu-open {
+    background: rgba(0, 0, 0, 0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+
+/* Home page header — transparent at all times, only darken when nav is open */
+.menu.has-scrolled {
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+.menu.menu-open {
+    background: rgba(0, 0, 0, 0.28);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+/* Hamburger button */
+.header-toggle {
+    width: 44px;
+    height: 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    position: relative;
+    z-index: 2;
+    flex-shrink: 0;
+    filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.55));
+}
+
+.header-toggle span {
+    display: block;
+    width: 100%;
+    height: 3px;
+    background: #fff;
+    transform-origin: center;
+    transition: transform 0.35s ease, opacity 0.25s ease, width 0.3s ease;
+}
+
+.site-header.menu-open .header-toggle span:nth-child(1) {
+    transform: translateY(12.5px) rotate(45deg);
+}
+
+.site-header.menu-open .header-toggle span:nth-child(2) {
+    opacity: 0;
+    transform: scaleX(0);
+}
+
+.site-header.menu-open .header-toggle span:nth-child(3) {
+    transform: translateY(-12.5px) rotate(-45deg);
+}
+
+.site-header:not(.menu-open) .header-toggle:hover span:nth-child(1) { width: 60%; }
+.site-header:not(.menu-open) .header-toggle:hover span:nth-child(3) { width: 80%; }
+
+/* Logo: thec[□]de */
+.header-logo {
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 1px 8px rgba(0, 0, 0, 0.6));
+    transition: opacity 0.3s ease;
+    flex-shrink: 0;
+}
+
+.header-logo img {
+    display: block;
+    height: 26px;
+    width: auto;
+}
+
+.header-logo:hover {
+    opacity: 0.5;
+}
+
+/* Home page: hide logo by default, show only when nav is open */
+.menu .header-logo {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.menu.menu-open .header-logo {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* Navigation — flex child inside .site-header, hidden until hover/click */
+.header-nav {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 12px;
+    overflow: hidden;
+    /* hidden by default */
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+/* Reveal on header hover or explicit open */
+.site-header:hover .header-nav,
+.header-nav.is-open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.header-nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-around;
+    flex-wrap: nowrap;
+    gap: 6px;
+}
+
+.header-nav ul li {
+    border: none;
+}
+
+.header-nav ul li a {
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 300;
+    font-size: clamp(0.7rem, 1vw, 0.95rem);
+    letter-spacing: -0.02em;
+    text-transform: lowercase;
+    color: rgba(255, 255, 255, 0.65);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5em 1.4em;
+    line-height: 1;
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    border-radius: 100px;
+    white-space: nowrap;
+    transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.header-nav ul li a:hover {
+    color: #000;
+    background: #fff;
+    border-color: #fff;
+}
+
+/* Traveling square (JS-positioned and animated) */
+.header-travel-sq {
+    position: fixed;
+    width: 24px;
+    height: 24px;
+    background: #fff;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 150;
+}
+
+/* First section clears the 80px fixed header */
+.inner-page .work-section,
+.inner-page .about-section,
+.inner-page .contact-section {
+    padding-top: calc(80px + 7vh);
+}
+
+/* about clears the header on its inner black layer instead (see .about-mask) */
+.inner-page .about-section {
+    padding-top: 0;
+}
+
+/* On small screens: nav becomes a fixed dropdown below the header */
+@media (max-width: 860px) {
+    .site-header {
+        padding: 0 20px;
+    }
+
+    .header-nav {
+        position: fixed;
+        top: 80px;
+        left: 0;
+        right: 0;
+        flex: none;
+        height: auto;
+        overflow: visible;
+        justify-content: center;
+        padding: 14px 16px;
+        background: rgba(0, 0, 0, 0.96);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        z-index: 90;
+        opacity: 0;
+        transform: translateY(-8px);
+        pointer-events: none;
+        transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    /* Cancel the desktop hover trigger — only open via click (.is-open) on mobile */
+    .site-header:hover .header-nav {
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(-8px);
+    }
+
+    .site-header .header-nav.is-open {
+        opacity: 1;
+        transform: translateY(-8px);
+        pointer-events: auto;
+    }
+
+    .header-nav ul {
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .header-nav ul li a {
+        font-size: 0.8rem;
+        padding: 0.55em 1.1em;
+    }
+
+}
+
+@media (max-width: 480px) {
+    .header-nav ul li a {
+        font-size: 0.75rem;
+        padding: 0.5em 0.9em;
+    }
+}
+
+/* ─── Brands page gradient background ──────────────────────────────────────── */
+
+/* Body is transparent so the fixed p5 canvas shows through the gap */
+.brands-page {
+    background: transparent;
+    cursor: none;
+}
+
+/* Fixed p5 canvas lives behind all page content */
+.brands-bg-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.brands-bg-canvas canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* Open space below header — shows gradient at top, melts into black at bottom.
+   Single element keeps the transition entirely within one paint layer. */
+.brands-gradient-gap {
+    height: 100vh;
+    min-height: 500px;
+    position: relative;
+    z-index: 0;
+    background: linear-gradient(to bottom,
+        rgba(0,0,0,0) 0%,
+        rgba(0,0,0,0) 38%,
+        rgba(0,0,0,0.18) 52%,
+        rgba(0,0,0,0.45) 65%,
+        rgba(0,0,0,0.75) 78%,
+        rgba(0,0,0,0.95) 90%,
+        #000 100%
+    );
+}
+
+.brands-hero {
+    position: relative;
+    height: 55vh;
+    min-height: 360px;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+}
+
+.brands-hero-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+}
+
+/* Black overlay fills the full hero — white text punches through to show video */
+.brands-hero-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: #000;
+    mix-blend-mode: multiply;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    align-items: flex-start;
+    padding: 4vh 6vw 0;
+    box-sizing: border-box;
+}
+
+.brands-hero-eyebrow {
+    margin-bottom: 0;
+    color: rgba(255, 255, 255, 0.38);
+}
+
+.brands-hero-title {
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 800;
+    font-size: clamp(5.5rem, 17vw, 15rem);
+    letter-spacing: -0.04em;
+    text-transform: lowercase;
+    color: #fff;
+    line-height: 0.88;
+    margin: 0;
+    will-change: transform;
+    transform: translateX(110vw);
+}
+
+/* Hover: distort the title text through SVG turbulence filter */
+.brands-hero:hover .brands-hero-title {
+    filter: url(#brands-warp);
+}
+
+/* Logo cursor — thecode square shape, inverts colors of whatever is below */
+.brands-cursor {
+    position: fixed;
+    width: 54px;
+    height: 54px;
+    background: #fff;
+    mask-image: url('../res/thecode-square.svg');
+    -webkit-mask-image: url('../res/thecode-square.svg');
+    mask-size: contain;
+    -webkit-mask-size: contain;
+    mask-repeat: no-repeat;
+    -webkit-mask-repeat: no-repeat;
+    mask-position: center;
+    -webkit-mask-position: center;
+    mix-blend-mode: difference;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    will-change: left, top;
+}
+
+.brands-cursor.is-visible {
+    opacity: 1;
+}
+
+/* Scroll-reveal base state */
+.brands-reveal {
+    opacity: 0;
+    transform: translateY(52px);
+    transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.brands-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* No page-reveal animation for brands page — entries are scroll-driven */
+.brands-page .brands-hero {
+    animation: none !important;
+}
+
+/* Fade the bottom of the hero to black */
+.brands-hero::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 100px;
+    background: linear-gradient(to bottom, transparent, #000);
+    z-index: 2;
+    pointer-events: none;
+}
+
+.brands-intro {
+    background: #000;
+    padding: 5vh 6vw 2vh;
+    box-sizing: border-box;
+}
+
+.brands-intro .section-intro {
+    max-width: 58ch;
+}
+
+/* ─── Page load animations ──────────────────────────────────────────────────── */
+@keyframes pageReveal {
+    from {
+        opacity: 0;
+        transform: translateY(38px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pageRevealDown {
+    from {
+        opacity: 0;
+        transform: translateY(-18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* Header slides down */
+    .inner-page .site-header {
+        animation: pageRevealDown 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Primary page content slides up */
+    .inner-page .section-header,
+    .inner-page .about-manifesto,
+    .inner-page .contact-headline {
+        animation: pageReveal 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+    }
+
+    .inner-page .about-body,
+    .inner-page .contact-body {
+        animation: pageReveal 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+    }
+
+    .inner-page .project-grid,
+    .inner-page .festivals-grid,
+    .inner-page .about-team-placeholder,
+    .inner-page .contact-social {
+        animation: pageReveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both;
+    }
+
+    /* .site-footer deliberately has no reveal — a lingering transform would
+       make it a stacking context and trap the z-index:-1 Tetris board. */
+}
+
+/* ─── 3D Brands Scene ──────────────────────────────────────────────────────── */
+.brands-3d-container {
+    position: relative;
+    width: 100%;
+    height: 85vh;
+    min-height: 520px;
+    overflow: hidden;
+    margin-top: 5vh;
+}
+
+.brands-3d-container canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.brand-label {
+    position: absolute;
+    text-align: center;
+    pointer-events: none;
+    transform: translate(-50%, 0);
+    transition: opacity 0.3s ease;
+}
+
+.brand-label .bl-title {
+    display: block;
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 800;
+    font-size: clamp(0.65rem, 1.1vw, 0.95rem);
+    letter-spacing: -0.03em;
+    text-transform: lowercase;
+    color: rgba(255, 255, 255, 0.85);
+    line-height: 1.2;
+}
+
+.brand-label .bl-client {
+    display: block;
+    font-family: 'Saans', system-ui, sans-serif;
+    font-weight: 400;
+    font-size: clamp(0.5rem, 0.8vw, 0.7rem);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.28);
+    margin-top: 0.2em;
 }
